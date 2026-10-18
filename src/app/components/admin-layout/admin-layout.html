@@ -1,0 +1,14 @@
+<header class="bar">
+  <strong class="logo">MediRDV <span>Administration</span></strong>
+
+  <nav aria-label="Navigation administrateur">
+    <a routerLink="/admin/demandes" routerLinkActive="active">Demandes d'inscription</a>
+    <a routerLink="/admin/specialites" routerLinkActive="active">Spécialités</a>
+  </nav>
+
+  <button type="button" class="logout">Se déconnecter</button>
+</header>
+
+<main class="content">
+  <router-outlet />
+</main>

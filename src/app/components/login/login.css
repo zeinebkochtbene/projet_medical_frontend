@@ -1,0 +1,81 @@
+* { box-sizing: border-box; }
+
+.login {
+  min-height: 100vh;
+  display: flex;
+  flex-wrap: wrap;
+  font-family: 'Manrope', Arial, sans-serif;
+  background: #f4f8f7;
+  color: #12292a;
+}
+
+/* Panneau gauche */
+.brand {
+  flex: 1 1 420px;
+  background: #0f4c4a;
+  color: #f4f8f7;
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+}
+.logo { margin: 0; font-size: 24px; }
+.brand h1 { font-size: 40px; line-height: 1.15; margin: 0 0 16px; }
+.brand p { color: #c9dedb; line-height: 1.6; margin: 0; }
+.brand ul { margin: 0; padding-left: 18px; line-height: 2; }
+
+/* Panneau droit */
+.panel {
+  flex: 1 1 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+}
+.card {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 36px;
+  box-shadow: 0 8px 32px rgba(15, 76, 74, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.card h2 { margin: 0; font-size: 28px; }
+.muted { margin: 0; color: #4a6465; font-size: 14px; }
+.center { text-align: center; }
+
+/* Rôles */
+.roles { display: flex; gap: 6px; padding: 4px; background: #e8f0ef; border-radius: 10px; margin: 8px 0; }
+.roles button {
+  flex: 1; min-height: 44px; border: 0; border-radius: 8px;
+  background: transparent; color: #2e4a4b; font-weight: 600; cursor: pointer;
+}
+.roles .active { background: #0f4c4a; color: #fff; }
+
+/* Champs */
+label { font-size: 14px; font-weight: 600; }
+.row { display: flex; justify-content: space-between; align-items: center; }
+.row a { font-size: 13px; color: #0f5e5a; font-weight: 600; }
+input[type="email"], input[type="password"] {
+  height: 48px; padding: 0 14px; border: 1px solid #a9bdbb; border-radius: 10px; font-size: 15px;
+}
+.check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+
+/* Bouton */
+.btn {
+  min-height: 50px; border: 0; border-radius: 10px;
+  background: #0f4c4a; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+}
+.btn:hover { background: #0a3f3c; }
+
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid #0f5e5a; outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .brand { padding: 28px 20px; }
+  .brand h1 { font-size: 30px; }
+  .card { padding: 24px 20px; }
+}
