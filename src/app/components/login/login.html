@@ -13,28 +13,31 @@
   </section>
 
   <section class="panel">
-    <form class="card">
-      <h2>Connexion</h2>
-      <p class="muted">Espace réservé aux professionnels de santé.</p>
+    <form class="card" (ngSubmit)="onLogin()">
+  <h2>Connexion</h2>
+  <p class="muted">Espace réservé aux professionnels de santé.</p>
 
-      <div class="roles">
-        <button type="button" class="active">Médecin</button>
-        <button type="button">Administrateur</button>
-      </div>
+  <div class="roles">
+        <button type="button" [class.active]="selectedRole === 'MEDECIN'" (click)="selectRole('MEDECIN')">Médecin</button>
+        <button type="button" [class.active]="selectedRole === 'ADMIN'" (click)="selectRole('ADMIN')">Administrateur</button>
+  </div>
 
-      <label for="email">E-mail professionnel</label>
-      <input id="email" type="email" placeholder="prenom.nom@clinique.com">
+  <label for="email">E-mail professionnel</label>
+  <input id="email" type="email" [(ngModel)]="email" name="email"  required>
 
-      <div class="row">
-        <label for="password">Mot de passe</label>
-        <a href="#">Mot de passe oublié ?</a>
-      </div>
-      <input id="password" type="password" placeholder="••••••••">
+  <div class="row">
+    <label for="password">Mot de passe</label>
+    <a href="#">Mot de passe oublié ?</a>
+  </div>
+  <input id="password" type="password" [(ngModel)]="motDePasse" name="motDePasse"  required>
 
-      <label class="check"><input type="checkbox"> Se souvenir de moi</label>
-
-      <button type="submit" class="btn">Se connecter</button>
-      <p class="muted center">Pas encore d'accès ? Contactez l'administrateur.</p>
-    </form>
+  <label class="check"><input type="checkbox"> Se souvenir de moi</label>
+  
+  @if (errorMessage) {
+     <p class="error" role="alert">{{ errorMessage }}</p>
+   }
+  <button type="submit" class="btn">Se connecter</button>
+  <p class="muted center">Pas encore d'accès ? <a routerLink="/inscription-medecin">Demander un accès</a></p>
+</form>
   </section>
 </main>

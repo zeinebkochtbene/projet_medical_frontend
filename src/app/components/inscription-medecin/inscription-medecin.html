@@ -1,1 +1,57 @@
-<p>inscription-medecin works!</p>
+<main class="page">
+  <section class="brand">
+    <p class="logo">MediRDV</p>
+    <div>
+      <h1>Rejoignez MediRDV.</h1>
+      <p>Demandez votre accès en quelques minutes. L'administrateur vérifie vos justificatifs professionnels avant d'activer votre compte.</p>
+    </div>
+    <ol>
+      <li>Envoyez votre demande</li>
+      <li>L'administrateur la vérifie</li>
+      <li>Vous recevez vos accès par e-mail</li>
+    </ol>
+  </section>
+
+  <section class="panel">
+    <form class="card" (ngSubmit)="onSignup()">
+      <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+      <h2>Demande d'accès</h2>
+      <p class="muted">Renseignez vos informations professionnelles.</p>
+
+      <div class="grid">
+        <div>
+          <label for="nom">Nom</label>
+          <input id="nom" name="nom" type="text" [(ngModel)]="nom"  required>
+        </div>
+        <div>
+          <label for="prenom">Prénom</label>
+          <input id="prenom" name="prenom" type="text" [(ngModel)]="prenom"  required>
+        </div>
+      </div>
+
+      <label for="email">E-mail professionnel</label>
+      <input id="email" name="email" type="email" [(ngModel)]="email"  required>
+
+      <label for="motDePasse">Mot de passe</label>
+      <input id="motDePasse" name="motDePasse" type="password" [(ngModel)]="motDePasse" placeholder="••••••••" required>
+
+      <label for="confirmMotDePasse">Confirmer le mot de passe</label>
+      <input id="confirmMotDePasse" name="confirmMotDePasse" type="password" [(ngModel)]="confirmMotDePasse" placeholder="••••••••" required>
+
+      <label for="specialite">Spécialité</label>
+      <select id="specialite" name="specialiteId" [(ngModel)]="specialiteId" required>
+        <option [ngValue]="null">Choisir une spécialité</option>
+        <option [ngValue]="1">Généraliste</option>
+        <option [ngValue]="2">Cardiologue</option>
+        <option [ngValue]="3">Dermatologue</option>
+      </select>
+
+      <label for="numeroOrdre">Numéro d'Ordre des Médecins / diplôme</label>
+      <input id="numeroOrdre" name="numeroOrdre" type="text" [(ngModel)]="numeroOrdre"  required>
+
+      <button type="submit" class="btn">Envoyer la demande</button>
+      <p class="muted center">Déjà un accès ? <a routerLink="/login">Se connecter</a></p>
+      
+    </form>
+  </section>
+</main>
