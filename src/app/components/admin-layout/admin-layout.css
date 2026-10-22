@@ -1,0 +1,88 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: var(--bg, #f4f7f6);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 28px;
+  background: #fff;
+  border-bottom: 1px solid var(--line, #d3dcda);
+}
+
+.logo {
+  color: var(--primary, #114e4b);
+  font-size: 18px;
+}
+
+.logo span {
+  color: var(--muted, #4f625f);
+  font-weight: 400;
+  font-size: 14px;
+  margin-left: 6px;
+}
+
+nav {
+  display: flex;
+  gap: 18px;
+  flex: 1;
+}
+
+nav a {
+  text-decoration: none;
+  color: var(--muted, #4f625f);
+  font-weight: 600;
+  padding: 6px 2px;
+  border-bottom: 2px solid transparent;
+}
+
+nav a:hover {
+  color: var(--primary, #114e4b);
+}
+
+nav a.active {
+  color: var(--primary, #114e4b);
+  border-bottom-color: var(--primary, #114e4b);
+}
+
+.logout {
+  background: #fff;
+  color: var(--primary, #114e4b);
+  border: 1px solid var(--primary, #114e4b);
+  border-radius: 12px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.logout:hover {
+  background: #e8efee;
+}
+
+.logout:focus-visible,
+nav a:focus-visible {
+  outline: 2px solid var(--primary, #114e4b);
+  outline-offset: 2px;
+}
+
+.content {
+  max-width: 1000px;
+  margin: 28px auto;
+  padding: 0 16px;
+}
+
+@media (max-width: 700px) {
+  .bar {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+  nav {
+    order: 3;
+    flex-basis: 100%;
+  }
+}

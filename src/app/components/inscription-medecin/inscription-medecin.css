@@ -1,0 +1,162 @@
+.page {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  min-height: 100vh;
+}
+.error-message {
+  color: #dc3545; /* Un rouge net et visible */
+  font-size: 14px;
+  margin-top: 8px;
+  font-weight: 500;
+}
+/* Panneau gauche */
+.brand {
+  background: var(--primary, #114e4b);
+  color: #fff;
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+}
+.logo {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+}
+.brand h1 {
+  font-size: 34px;
+  line-height: 1.2;
+  margin: 0 0 14px;
+}
+.brand p {
+  margin: 0;
+  max-width: 460px;
+  line-height: 1.6;
+  opacity: 0.9;
+}
+.brand ol {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+}
+
+/* Panneau droit */
+.panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  background: var(--bg, #f4f7f6);
+}
+.card {
+  width: 100%;
+  max-width: 480px;
+  background: #fff;
+  border-radius: 20px;
+  padding: 36px;
+  box-shadow: 0 8px 30px rgba(15, 42, 41, 0.08);
+}
+.card h2 {
+  margin: 0 0 4px;
+  color: var(--ink, #0f2a29);
+}
+.muted {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted, #4f625f);
+}
+.center {
+  text-align: center;
+}
+
+/* Champs */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+label {
+  display: block;
+  margin: 16px 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink, #0f2a29);
+}
+input,
+select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--line, #d3dcda);
+  border-radius: 12px;
+  font-size: 15px;
+  font-family: inherit;
+  background: #fff;
+}
+input:focus,
+select:focus {
+  outline: 2px solid var(--primary, #114e4b);
+  outline-offset: 1px;
+}
+
+/* Messages */
+.error {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #b3261e;
+}
+.alert {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.alert-ok {
+  background: #e3f1ee;
+  color: #0f5a45;
+}
+.alert-error {
+  background: #fdecea;
+  color: #b3261e;
+}
+
+/* Bouton et lien */
+.btn {
+  width: 100%;
+  margin: 20px 0 14px;
+  padding: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--primary, #114e4b);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+.btn:hover {
+  background: #0c3c3a;
+}
+a {
+  color: var(--primary, #114e4b);
+  font-weight: 600;
+}
+
+@media (max-width: 820px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+  .brand {
+    padding: 28px;
+    gap: 20px;
+  }
+  .brand h1 {
+    font-size: 26px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

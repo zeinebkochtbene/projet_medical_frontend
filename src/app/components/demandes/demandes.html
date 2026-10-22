@@ -1,0 +1,48 @@
+<section class="box">
+  <h2>Demandes d'inscription en attente</h2>
+  <p class="intro">
+    Vérifiez les justificatifs professionnels, puis approuvez la demande.
+  </p>
+
+  @if (successMessage()) {
+    <div class="alert alert-ok" role="status">{{ successMessage() }}</div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
+  }
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Prénom</th>
+          <th>Spécialité</th>
+          <th>N° d'ordre</th>
+          <th><span class="sr-only">Action</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (medecin of medecins(); track medecin) {
+  <tr>
+    <td>{{ medecin.nom }}</td>
+    <td>{{ medecin.prenom }}</td>
+{{ medecin.specialite?.nom || 'Non renseignée' }}
+    <td>{{ medecin.numeroOrdre || 'Non renseigné' }}</td>
+    <td>
+      <button
+        type="button"
+        (click)="approve(medecin)"
+        >
+        'Approuver'
+      </button>
+    </td>
+  </tr>
+} @empty {
+          <tr><td colspan="5" class="empty">Aucune demande en attente.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
