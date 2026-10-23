@@ -2,17 +2,15 @@
   <h2>Demandes d'inscription en attente</h2>
   <p class="intro">
     Vérifiez les justificatifs professionnels, puis approuvez la demande.
-    Le médecin recevra ses accès par e-mail.
   </p>
 
-  <!-- Message de succès : à afficher plus tard avec @if, après une approbation -->
-  <div class="alert alert-ok" role="status">
-    Compte créé pour le Dr Sami Ben Ali. Un e-mail avec ses accès lui a été envoyé.
-  </div>
+  @if (successMessage()) {
+    <div class="alert alert-ok" role="status">{{ successMessage() }}</div>
+  }
 
-  <!-- Message d'erreur : à afficher plus tard avec @if
-  <div class="alert alert-error" role="alert">L'approbation a échoué. Réessayez.</div>
-  -->
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
+  }
 
   <div class="table-wrap">
     <table>
@@ -26,31 +24,24 @@
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <td>Trabelsi</td>
-          <td>Leila</td>
-          <td>Dermatologue</td>
-          <td>TN-67890</td>
-          <td class="actions"><button type="button" class="btn-approve">Approuver</button></td>
-        </tr>
-        <tr>
-          <td>Mansour</td>
-          <td>Karim</td>
-          <td>Généraliste</td>
-          <td>TN-24680</td>
-          <td class="actions"><button type="button" class="btn-approve">Approuver</button></td>
-        </tr>
-        <tr>
-          <td>Gharbi</td>
-          <td>Nour</td>
-          <td>Cardiologue</td>
-          <td>TN-13579</td>
-          <td class="actions"><button type="button" class="btn-approve">Approuver</button></td>
-        </tr>
-
-        <!-- Quand il n'y a aucune demande :
-        <tr><td colspan="5" class="empty">Aucune demande en attente.</td></tr>
-        -->
+        @for (medecin of medecins(); track medecin) {
+  <tr>
+    <td>{{ medecin.nom }}</td>
+    <td>{{ medecin.prenom }}</td>
+{{ medecin.specialite?.nom || 'Non renseignée' }}
+    <td>{{ medecin.numeroOrdre || 'Non renseigné' }}</td>
+    <td>
+      <button
+        type="button"
+        (click)="approve(medecin)"
+        >
+        'Approuver'
+      </button>
+    </td>
+  </tr>
+} @empty {
+          <tr><td colspan="5" class="empty">Aucune demande en attente.</td></tr>
+        }
       </tbody>
     </table>
   </div>
