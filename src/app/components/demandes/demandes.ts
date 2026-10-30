@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { MedecinService, MedecinResponse } from '../../medecin';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-demandes',
@@ -9,7 +10,7 @@ import { MedecinService, MedecinResponse } from '../../medecin';
 })
 export class Demandes implements OnInit {
   private medecinService = inject(MedecinService);
-
+private router = inject(Router);
   medecins = signal<MedecinResponse[]>([]);
   successMessage = signal('');
   errorMessage = signal('');
@@ -21,12 +22,27 @@ export class Demandes implements OnInit {
 
 loadPending(): void {
   this.medecinService.getNotApproved().subscribe({
-    next: (list) => this.medecins.set(list),
+    next: (list) => {
+      console.log('Pending doctors received:', list);
+
+      list.forEach(m => {
+        console.log('Doctor:', {
+          id: m.id,
+          nom: m.nom,
+          prenom: m.prenom,
+          numeroOrdre: m.numeroOrdre,
+          specialite: m.specialite
+        });
+      });
+
+      this.medecins.set(list);
+    },
     error: (err) => {
-      console.error('Error loading pending doctors:', err);
-      this.errorMessage.set(
-        'Impossible de charger les demandes.'
-      );
+       if (err.status === 401 || err.status === 403) {
+    this.router.navigate(['/login']);
+    return;
+  }
+      this.errorMessage.set('Impossible de charger les demandes.');
     }
   });
 }

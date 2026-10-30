@@ -17,7 +17,7 @@ export interface MedecinRequest {
   nom: string;
   prenom: string;
   email: string;
-  specialiteId: number;
+  specialite: Specialite |null;
   numeroOrdre: string;
   approved: boolean;
 }
