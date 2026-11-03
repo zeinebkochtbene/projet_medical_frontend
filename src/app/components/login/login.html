@@ -24,10 +24,13 @@
 
   <label for="email">E-mail professionnel</label>
   <input id="email" type="email" [(ngModel)]="email" name="email"  required>
-
+      
   <div class="row">
+            
     <label for="password">Mot de passe</label>
-    <a href="#">Mot de passe oublié ?</a>
+    <a routerLink="/mot-de-passe-oublie" class="forgot-link">Mot de passe oublié ?</a>
+
+   
   </div>
   <input id="password" type="password" [(ngModel)]="motDePasse" name="motDePasse"  required>
 

@@ -16,7 +16,7 @@ export interface LoginResponse {
   providedIn: 'root',
 })
 export class Auth {
-  private baseUrl = 'http://localhost:8080';
+  private baseUrl = 'http://localhost:8081';
   private router = inject(Router);
   private http = inject(HttpClient);
 
