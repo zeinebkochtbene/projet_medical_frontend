@@ -1,0 +1,67 @@
+<div class="page-admin">
+
+    <aside class="sidebar">
+        <a class="brand" href="#">
+            <span class="brand__logo">MRDV</span>
+            <span class="brand__name">MediRDV</span>
+        </a>
+
+       <nav class="menu" aria-label="Navigation principale">
+
+    <a
+        class="menu__item"
+        [class.menu__item--active]="activeMenu === 'specialite'"
+        (click)="setActive('specialite')"
+        routerLink="/admin">
+        @if(activeMenu==='specialite'){
+        <img src="images/doctor-consultation.png" class="custom-icon">}
+        @else {
+        <img src="images/doctor-consultation_black.png" class="custom-icon">}
+        <span>Spécialités</span>
+    </a>
+
+    <a
+        class="menu__item"
+        [class.menu__item--active]="activeMenu === 'medecins'"
+        (click)="setActive('medecins')"
+        routerLink="demandes">
+
+        <img src="images/medical-teams.png" class="custom-icon">
+        <span>Médecins</span>
+    </a>
+
+</nav>
+
+    
+    </aside>
+
+    <div class="main">
+
+        <header class="topbar">
+
+            <div class="user">
+
+                @if(n == 1){
+                    <img
+                        class="user__avatar"
+                        [src]="user.image"
+                        alt="Avatar">
+                }
+
+                <span class="user__name">{{ nom }}</span>
+
+            </div>
+            
+            <button class="btn btn--large" type="button" (click)="logout()">
+                <i class="fa fa-sign-out"></i>
+                Déconnexion
+            </button>
+        </header>
+
+        <main class="content">
+            <router-outlet></router-outlet>
+        </main>
+
+    </div>
+
+</div>

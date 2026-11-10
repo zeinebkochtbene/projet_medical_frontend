@@ -5,14 +5,18 @@ import { InscriptionMedecin } from './components/inscription-medecin/inscription
 import { MedecinHome } from './components/medecin-home/medecin-home';
 import { Demandes } from './components/demandes/demandes';
 import { ForgotPassword } from './forgot-password/forgot-password';
+import { PageAdmin } from './page-admin/page-admin';
+import { Specialite } from './specialite/specialite';
 
 export const routes: Routes = [
     {path:'login',component:Login},
     {path:'',component:Login},
-    {path:'admin',component:AdminLayout,
+    {path:'admin',component:PageAdmin,
         children: [
       //{ path: '', pathMatch: 'full', redirectTo: 'demandes' },
       { path: 'demandes', component: Demandes },
+      {path:'',component: Specialite}
+      
       
     ],
     },

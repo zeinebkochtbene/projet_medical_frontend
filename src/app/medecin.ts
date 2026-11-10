@@ -25,7 +25,7 @@ export interface MedecinRequest {
 @Injectable({ providedIn: 'root' })
 export class MedecinService {
   private http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/medecins';
+  private readonly apiUrl = 'http://localhost:8081/api/medecins';
 
   getAll(): Observable<MedecinResponse[]> {
     return this.http.get<MedecinResponse[]>(this.apiUrl);
@@ -61,7 +61,7 @@ export class MedecinService {
 
   approve(id: number): Observable<MedecinResponse> {
     return this.http.put<MedecinResponse>(
-      `${this.apiUrl}/${id}/approve`,
+      `http://localhost:8081/admin/${id}/approve`,
       {}
     );
   }

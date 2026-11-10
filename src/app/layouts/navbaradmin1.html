@@ -1,0 +1,29 @@
+ <aside class="sidebar">
+        <a class="brand" href="#">
+            <span class="brand__logo">MRDV</span>
+            <span class="brand__name">MediRDV</span>
+        </a>
+
+        <nav class="menu" aria-label="Navigation principale">
+            <a class="menu__item" href="#"><img src="medical-team.png" class="custom-icon">
+Médecins</a>
+            <a class="menu__item menu__item--active" href="#" aria-current="page"><img src="doctor-consultation.png" class="custom-icon"><p class="text-active">Specialités</p></a>
+        </nav>
+    </aside>
+    <div class="main">
+
+        <!-- Barre du haut -->
+        <header class="topbar">
+            <div class="user">
+                <img class="user__avatar" src="assets/avatar.png" alt="" width="30" height="30">
+                <span class="user__name">Admin</span>
+            </div>
+            <button class="btn btn--large" type="button"><i class="fa fa-sign-out"></i>déconnexion</button>
+        </header>
+
+    
+        <main class="content">
+            <router-outlet></router-outlet>
+        </main>
+
+    </div>
