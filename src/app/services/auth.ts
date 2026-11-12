@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { finalize, Observable } from 'rxjs';
 import { Router } from '@angular/router';
 
 export interface LoginResponse {
@@ -57,26 +57,33 @@ export class Auth {
   isLoggedIn(): boolean {
     return this.token !== null;
   }
+logout(): Observable<string> {
+    const token = localStorage.getItem('token');
 
-  logout() {
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
 
-  this.http.post(
-    'http://localhost:8081/auth/logout',
-    {},
-    {
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem('token')}`
+    return this.http.post(
+      `${this.baseUrl}/logout`,
+      {},
+      {
+        headers,
+        responseType: 'text'
       }
-    }
-  ).subscribe(() => {
+    ).pipe(
+      finalize(() => {
+        this.nettoyerSession();
+      })
+    );
+  }
 
+  private nettoyerSession(): void {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
 
-    this.router.navigate(['/login']);
-  });
-}
-  getSpecialites(){
+    sessionStorage.clear();
 
+    this.router.navigate(['/login']);
   }
 }

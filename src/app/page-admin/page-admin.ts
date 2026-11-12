@@ -25,7 +25,7 @@ setActive(menu: string) {
 }
    constructor(private authService: Auth,public router: Router) {
     this.nom = this.user.prenom+" "+this.user.nom;
-    if(this.user.image!=null){this.n=1;}
+    if(this.user.image){this.n=1;}
    }
    logout(){
     this.authService.logout()

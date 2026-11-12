@@ -1,0 +1,303 @@
+<div class="planning-page">
+
+  @if (x === 1) {
+
+    <header class="page-header">
+      <div class="header-information">
+        <span class="surtitle">Espace médecin</span>
+
+        <h1>Planning des créneaux</h1>
+
+        <p>
+          Visualisez les disponibilités et les réservations
+          de la semaine.
+        </p>
+      </div>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="afficherFormulaire()"
+        >
+          <span aria-hidden="true">＋</span>
+          Nouvelle plage
+        </button>
+
+        <button
+          type="button"
+          class="btn-logout"
+          [disabled]="deconnexionEnCours"
+          (click)="logout()"
+        >
+          <span class="logout-icon" aria-hidden="true">
+            ↪
+          </span>
+
+          @if (deconnexionEnCours) {
+            Déconnexion...
+          } @else {
+            Déconnexion
+          }
+        </button>
+      </div>
+    </header>
+
+    @if (erreur) {
+      <div class="alerte">
+        {{ erreur }}
+      </div>
+    }
+
+    <section class="statistiques">
+      <article class="statistique">
+        <span class="statistique-icone bleu">▦</span>
+
+        <div>
+          <small>Plages horaires</small>
+          <strong>{{ plages.length }}</strong>
+        </div>
+      </article>
+
+      <article class="statistique">
+        <span class="statistique-icone vert">✓</span>
+
+        <div>
+          <small>Créneaux disponibles</small>
+          <strong>{{ totalLibres }}</strong>
+        </div>
+      </article>
+
+      <article class="statistique">
+        <span class="statistique-icone rouge">●</span>
+
+        <div>
+          <small>Créneaux réservés</small>
+          <strong>{{ totalReserves }}</strong>
+        </div>
+      </article>
+    </section>
+
+    <section class="planning-card">
+
+      <div class="planning-toolbar">
+
+        <div class="navigation">
+          <button
+            type="button"
+            aria-label="Semaine précédente"
+            (click)="semainePrecedente()"
+          >
+            ‹
+          </button>
+
+          <button
+            type="button"
+            (click)="aujourdHui()"
+          >
+            Aujourd’hui
+          </button>
+
+          <button
+            type="button"
+            aria-label="Semaine suivante"
+            (click)="semaineSuivante()"
+          >
+            ›
+          </button>
+        </div>
+
+        <div class="legende">
+          <span>
+            <i class="pastille disponible"></i>
+            Disponible
+          </span>
+
+          <span>
+            <i class="pastille reserve"></i>
+            Réservé
+          </span>
+        </div>
+
+      </div>
+
+      @if (chargement) {
+        <div class="chargement">
+          Chargement du planning...
+        </div>
+      } @else {
+
+        <div class="planning-scroll">
+
+          <div
+            class="planning-grille"
+            [style.--nombre-jours]="jours.length"
+          >
+
+            <div class="coin-entete">
+              Heure
+            </div>
+
+            @for (jour of jours; track jour.date) {
+              <div
+                class="jour-entete"
+                [class.aujourdhui]="estAujourdhui(jour.date)"
+              >
+                <span>{{ jour.nom }}</span>
+                <strong>{{ jour.numero }}</strong>
+                <small>{{ jour.mois }}</small>
+              </div>
+            }
+
+            <div
+              class="heures-colonne"
+              [style.height.px]="hauteurPlanning"
+            >
+              @for (heure of heures; track heure) {
+                <div
+                  class="heure-etiquette"
+                  [style.top.px]="
+                    (heure - heureMin) * hauteurHeure
+                  "
+                >
+                  {{ heure.toString().padStart(2, '0') }}:00
+                </div>
+              }
+            </div>
+
+            @for (jour of jours; track jour.date) {
+
+              <div
+                class="jour-colonne"
+                [class.colonne-aujourdhui]="
+                  estAujourdhui(jour.date)
+                "
+                [style.height.px]="hauteurPlanning"
+              >
+
+                @for (heure of heures; track heure) {
+                  <div
+                    class="ligne-heure"
+                    [style.top.px]="
+                      (heure - heureMin) * hauteurHeure
+                    "
+                  ></div>
+                }
+
+                @for (heure of heures; track heure) {
+                  <div
+                    class="ligne-demi-heure"
+                    [style.top.px]="
+                      (heure - heureMin) * hauteurHeure
+                      + hauteurHeure / 2
+                    "
+                  ></div>
+                }
+
+                @for (
+                  creneau of creneauxDuJour(jour.date);
+                  track creneau.id
+                ) {
+                 <button
+  type="button"
+  class="creneau"
+  [class.creneau-disponible]="creneau.disponible"
+  [class.creneau-reserve]="!creneau.disponible"
+  [class.creneau-court]="dureeCreneau(creneau) <= 20"
+  [style.top.px]="creneau.top"
+[style.height.px]="creneau.hauteur"  [disabled]="!creneau.disponible"
+  (click)="selectionnerCreneau(creneau)"
+>
+  <span class="creneau-heures">
+    {{ creneau.heureDebut.slice(0, 5) }} – {{ creneau.heureFin.slice(0, 5) }}
+  </span>
+
+  
+  @if (!creneau.disponible) {
+  <strong>Réservé</strong>
+  <small>
+    {{ creneau.patientNom }} {{ creneau.patientPrenom }}
+  </small>
+  <small>
+    Tél : {{ creneau.patientTelephone }}
+  </small>
+}
+</button>
+                }
+
+              </div>
+            }
+
+          </div>
+        </div>
+      }
+
+    </section>
+
+  } @else if (x === 2) {
+
+    <!-- Formulaire d’ajout ou de modification -->
+    <section class="formulaire-card">
+
+      <header class="formulaire-header">
+        <div>
+          <span class="surtitle">Gestion des disponibilités</span>
+
+          <h1>
+            @if (idEdition === null) {
+              Nouvelle plage horaire
+            } @else {
+              Modifier la plage horaire
+            }
+          </h1>
+
+          <p>
+            Définissez la date, les horaires et la durée
+            des créneaux.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="btn-retour"
+          (click)="afficherListe()"
+        >
+          ← Retour au planning
+        </button>
+      </header>
+
+      @if (erreur) {
+        <div class="alerte">
+          {{ erreur }}
+        </div>
+      }
+
+      <!-- Place ici ton formulaire existant -->
+
+      <div class="formulaire-actions">
+        <button
+          type="button"
+          class="btn-annuler"
+          (click)="afficherListe()"
+        >
+          Annuler
+        </button>
+
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="enregistrer()"
+        >
+          @if (idEdition === null) {
+            Enregistrer la plage
+          } @else {
+            Enregistrer les modifications
+          }
+        </button>
+      </div>
+
+    </section>
+
+  }
+
+</div>

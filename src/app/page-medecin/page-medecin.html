@@ -1,0 +1,54 @@
+<div class="page-admin">
+
+    <aside class="sidebar">
+        <a class="brand" href="#">
+            <span class="brand__logo">MRDV</span>
+            <span class="brand__name">MediRDV</span>
+        </a>
+
+       <nav class="menu" aria-label="Navigation principale">
+
+    <a
+        class="menu__item--active"
+        routerLink="/medecin">
+        <img src="images/time-frame (1)" class="custom-icon">
+        <span>Plages horaires</span>
+    </a>
+
+    
+
+</nav>
+
+    
+    </aside>
+
+    <div class="main">
+
+        <header class="topbar">
+
+            <div class="user">
+
+                @if(n == 1){
+                    <img
+                        class="user__avatar"
+                        [src]="user.image"
+                        alt="Avatar">
+                }
+
+                <span class="user__name">{{ nom }} (Médecin)</span>
+
+            </div>
+            
+            <button class="btn btn--large" type="button" (click)="logout()">
+                <i class="fa fa-sign-out"></i>
+                Déconnexion
+            </button>
+        </header>
+
+        <main class="content">
+            <router-outlet></router-outlet>
+        </main>
+
+    </div>
+
+</div>
