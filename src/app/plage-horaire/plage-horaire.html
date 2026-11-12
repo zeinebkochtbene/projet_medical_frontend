@@ -272,29 +272,119 @@
         </div>
       }
 
-      <!-- Place ici ton formulaire existant -->
+     <form class="formulaire-plage" (ngSubmit)="enregistrer()">
 
-      <div class="formulaire-actions">
-        <button
-          type="button"
-          class="btn-annuler"
-          (click)="afficherListe()"
-        >
-          Annuler
-        </button>
+  <div class="formulaire-grid">
 
-        <button
-          type="button"
-          class="btn-primary"
-          (click)="enregistrer()"
-        >
-          @if (idEdition === null) {
-            Enregistrer la plage
-          } @else {
-            Enregistrer les modifications
-          }
-        </button>
+    <!-- Date -->
+    <div class="champ">
+      <label for="date">Date *</label>
+      <input
+        type="date"
+        id="date"
+        name="date"
+        class="form-control"
+        [(ngModel)]="date"
+        required
+      >
+    </div>
+
+    <!-- Heure début -->
+    <div class="champ">
+      <label for="heureDebut">Heure de début *</label>
+      <input
+        type="time"
+        id="heureDebut"
+        name="heureDebut"
+        class="form-control"
+        [(ngModel)]="heureDebut"
+        required
+      >
+    </div>
+
+    <!-- Heure fin -->
+    <div class="champ">
+      <label for="heureFin">Heure de fin *</label>
+      <input
+        type="time"
+        id="heureFin"
+        name="heureFin"
+        class="form-control"
+        [(ngModel)]="heureFin"
+        required
+      >
+    </div>
+
+    <!-- Durée -->
+    <div class="champ">
+      <label for="duree">Durée de chaque créneau *</label>
+      <select
+        id="duree"
+        name="duree"
+        class="form-select"
+        [(ngModel)]="duree"
+        required
+      >
+        <option [ngValue]="15">15 minutes</option>
+        <option [ngValue]="20">20 minutes</option>
+        <option [ngValue]="30">30 minutes</option>
+        <option [ngValue]="45">45 minutes</option>
+        <option [ngValue]="60">60 minutes</option>
+      </select>
+    </div>
+
+  </div>
+
+  <!-- Résumé -->
+  @if (nbCreneaux > 0) {
+    <div class="resume-plage">
+      <span>Résumé de la plage horaire</span>
+
+      <div class="resume-informations">
+        <div>
+          <small>Durée totale</small>
+          <strong>
+            {{ heureDebut }} – {{ heureFin }}
+          </strong>
+        </div>
+
+        <div>
+          <small>Durée par créneau</small>
+          <strong>{{ duree }} min</strong>
+        </div>
+
+        <div>
+          <small>Nombre de créneaux</small>
+          <strong>{{ nbCreneaux }}</strong>
+        </div>
       </div>
+    </div>
+  }
+
+  <div class="formulaire-actions">
+    <button
+      type="button"
+      class="btn-annuler"
+      (click)="afficherListe()"
+    >
+      Annuler
+    </button>
+
+    <button
+      type="submit"
+      class="btn-primary"
+      [disabled]="chargement"
+    >
+      @if (chargement) {
+        Enregistrement...
+      } @else {
+        {{ idEdition === null ? 'Enregistrer la plage' : 'Enregistrer les modifications' }}
+      }
+    </button>
+  </div>
+
+</form>
+
 
     </section>
 

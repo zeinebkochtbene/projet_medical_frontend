@@ -61,31 +61,47 @@ export interface PlageBody {
   dureeCreneau: number;
   medecinId: number;
 }
-
 @Injectable({ providedIn: 'root' })
 export class PlageService {
   private http = inject(HttpClient);
 
+  private getHeaders() {
+    const token = localStorage.getItem('token');
+
+    return {
+      Authorization: `Bearer ${token}`
+    };
+  }
+
   liste(): Observable<PlageApiResponse[]> {
-  return this.http.get<PlageApiResponse[]>(API);
-}
+    return this.http.get<PlageApiResponse[]>(API, {
+      headers: this.getHeaders()
+    });
+  }
 
   creer(body: PlageBody): Observable<PlageApi> {
-    return this.http.post<PlageApi>(API, body);
+    return this.http.post<PlageApi>(API, body, {
+      headers: this.getHeaders()
+    });
   }
 
   modifier(id: number, body: PlageBody): Observable<PlageApi> {
-    return this.http.put<PlageApi>(`${API}/${id}`, body);
+    return this.http.put<PlageApi>(`${API}/${id}`, body, {
+      headers: this.getHeaders()
+    });
   }
 
   supprimer(id: number): Observable<string> {
     return this.http.delete(`${API}/${id}`, {
+      headers: this.getHeaders(),
       responseType: 'text'
     });
   }
-  private readonly API_CRENEAUX = 'http://localhost:8081/api/creneaux';
 
-listeCreneaux(): Observable<CreneauApi[]> {
-  return this.http.get<CreneauApi[]>(this.API_CRENEAUX);
-}
+  listeCreneaux(): Observable<CreneauApi[]> {
+    return this.http.get<CreneauApi[]>(
+      'http://localhost:8081/api/creneaux',
+      { headers: this.getHeaders() }
+    );
+  }
 }
