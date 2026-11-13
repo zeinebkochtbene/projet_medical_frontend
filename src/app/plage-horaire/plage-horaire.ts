@@ -33,6 +33,8 @@ interface CreneauPlanning extends CreneauApi {
   styleUrl: './plage-horaire.css'
 })
 export class PlageHoraire implements OnInit {
+  userStocke = localStorage.getItem('user');
+  u = JSON.parse(this.userStocke!);
 
   private service = inject(PlageService);
   private authService = inject(Auth);
@@ -70,16 +72,15 @@ creneaux: CreneauApi[] = [];
  
 }
 private chargerMedecinConnecte(): void {
-  const userStocke = localStorage.getItem('user');
 
-  if (!userStocke) {
+  if (!this.userStocke) {
     this.medecinId = null;
     this.erreur = 'Utilisateur connecté introuvable.';
     return;
   }
 
   try {
-    const user = JSON.parse(userStocke);
+    const user = JSON.parse(this.userStocke);
 
     const id = Number(
       user.id ??

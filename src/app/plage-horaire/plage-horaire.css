@@ -358,8 +358,10 @@ button {
 }
 
 .creneau-disponible {
-  border-left-color: #0b5f59;
-  background: linear-gradient(135deg, #0f766e, #159a8d);
+  border: 1px solid rgb(15 118 110 / 35%);
+  border-left: 4px solid #0b5f59;
+  background: rgb(15 118 110 / 6%);
+  color: #0b5f59;
 }
 
 .creneau-reserve {

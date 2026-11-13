@@ -4,7 +4,7 @@
 
     <header class="page-header">
       <div class="header-information">
-        <span class="surtitle">Espace médecin</span>
+        <span class="surtitle">Espace médecin {{u.prenom}} {{u.nom}} </span>
 
         <h1>Planning des créneaux</h1>
 
@@ -198,10 +198,13 @@
                   creneau of creneauxDuJour(jour.date);
                   track creneau.id
                 ) {
-                 <button
+                 
+
+  
+  @if (!creneau.disponible) {
+    <button
   type="button"
   class="creneau"
-  [class.creneau-disponible]="creneau.disponible"
   [class.creneau-reserve]="!creneau.disponible"
   [class.creneau-court]="dureeCreneau(creneau) <= 20"
   [style.top.px]="creneau.top"
@@ -211,9 +214,6 @@
   <span class="creneau-heures">
     {{ creneau.heureDebut.slice(0, 5) }} – {{ creneau.heureFin.slice(0, 5) }}
   </span>
-
-  
-  @if (!creneau.disponible) {
   <strong>Réservé</strong>
   <small>
     {{ creneau.patientNom }} {{ creneau.patientPrenom }}
@@ -221,8 +221,10 @@
   <small>
     Tél : {{ creneau.patientTelephone }}
   </small>
-}
 </button>
+}
+
+
                 }
 
               </div>
