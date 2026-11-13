@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 export interface Specialite {
   id: number;
   nom: string;
+  description : string
 }
 
 @Injectable({
@@ -17,5 +18,21 @@ export class SpecialiteService {
 
   getAll(): Observable<Specialite[]> {
     return this.http.get<Specialite[]>(this.apiUrl);
+  }
+   ajouter(specialite: any) {
+    return this.http.post(
+      this.apiUrl,
+      specialite
+    );
+  }
+  delete(id:Number){
+    return this.http.delete(
+      `${this.apiUrl}/${id}`
+    );
+  }
+  modifier(id:Number,specialite:any){
+    return this.http.put(
+      `${this.apiUrl}/${id}`,specialite
+    )
   }
 }

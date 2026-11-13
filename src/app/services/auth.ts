@@ -18,7 +18,7 @@ export interface LoginResponse {
   providedIn: 'root',
 })
 export class Auth {
-
+ 
   private baseUrl = 'http://localhost:8081';
   private router = inject(Router);
   private http = inject(HttpClient);
@@ -61,10 +61,26 @@ export class Auth {
     return this.token !== null;
   }
 
-  logout(): void {
-     localStorage.removeItem('token');
-    this.user.set(null);
+  logout() {
+
+  this.http.post(
+    'http://localhost:8081/auth/logout',
+    {},
+    {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem('token')}`
+      }
+    }
+  ).subscribe(() => {
+
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+
     this.router.navigate(['/login']);
+  });
+}
+  getSpecialites(){
+
   }
 }
 

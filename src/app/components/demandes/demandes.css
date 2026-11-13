@@ -95,3 +95,7 @@ td.actions {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
 }
+.btn {
+  min-height: 30px; border: 0; border-radius: 10px;
+  background: #0f4c4a; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+}

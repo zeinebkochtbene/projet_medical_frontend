@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+
 
 @Component({
   selector: 'app-medecin-home',
@@ -7,5 +8,6 @@ import { Component } from '@angular/core';
   styleUrl: './medecin-home.css',
 })
 export class MedecinHome {
+  
 
 }

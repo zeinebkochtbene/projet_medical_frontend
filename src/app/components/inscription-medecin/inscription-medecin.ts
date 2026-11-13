@@ -46,49 +46,65 @@ export class InscriptionMedecin implements OnInit {
   }
 
   onSignup(): void {
-    if (
-      !this.nom ||
-      !this.prenom ||
-      !this.email ||
-      !this.motDePasse ||
-      !this.confirmMotDePasse ||
-      this.specialiteId == null ||
-      !this.numeroOrdre
-    ) {
-      this.errorMessage = 'Veuillez remplir tous les champs.';
-      return;
-    }
-
-    if (this.motDePasse !== this.confirmMotDePasse) {
-      this.errorMessage = 'Les mots de passe ne correspondent pas.';
-      return;
-    }
-
-    this.errorMessage = '';
-
-    const doctorData = {
-      nom: this.nom,
-      prenom: this.prenom,
-      email: this.email,
-      motDePasse: this.motDePasse,
-      confirmMotDePasse: this.confirmMotDePasse,
-      specialiteId: this.specialiteId,
-      numeroOrdre: this.numeroOrdre,
-      role: 'MEDECIN'
-    };
-
-    this.authService.signupMedecin(doctorData).subscribe({
-      next: (response) => {
-        console.log('Inscription réussie:', response);
-        this.router.navigate(['/login']);
-      },
-      error: (err) => {
-        console.error("Erreur lors de l'inscription:", err);
-        this.errorMessage =
-          err.error?.message ||
-          (typeof err.error === 'string' ? err.error : null) ||
-          'Une erreur est survenue.';
-      }
-    });
+  if (
+    !this.nom ||
+    !this.prenom ||
+    !this.email ||
+    !this.motDePasse ||
+    !this.confirmMotDePasse ||
+    this.specialiteId == null ||
+    !this.numeroOrdre
+  ) {
+    this.errorMessage = 'Veuillez remplir tous les champs.';
+    return;
   }
+
+  if (this.motDePasse !== this.confirmMotDePasse) {
+    this.errorMessage = 'Les mots de passe ne correspondent pas.';
+    return;
+  }
+
+  // Retrieve the selected specialty
+  const selectedSpecialite = this.specialites.find(
+    s => s.id === Number(this.specialiteId)
+  );
+
+  if (!selectedSpecialite) {
+    this.errorMessage = 'Veuillez sélectionner une spécialité valide.';
+    return;
+  }
+
+  this.errorMessage = '';
+
+  const doctorData = {
+    nom: this.nom,
+    prenom: this.prenom,
+    email: this.email,
+    motDePasse: this.motDePasse,
+    confirmMotDePasse: this.confirmMotDePasse,
+    specialite: {
+      id: selectedSpecialite.id,
+      nom: selectedSpecialite.nom
+    },
+    numeroOrdre: this.numeroOrdre,
+    role: 'MEDECIN',
+    approved: false
+  };
+
+  console.log('Doctor data:', doctorData);
+
+  this.authService.signupMedecin(doctorData).subscribe({
+    next: (response) => {
+      console.log('Inscription réussie:', response);
+      this.router.navigate(['/login']);
+    },
+    error: (err) => {
+      console.error("Erreur lors de l'inscription:", err);
+      this.errorMessage =
+        err.error?.message ||
+        (typeof err.error === 'string' ? err.error : null) ||
+        'Une erreur est survenue.';
+    }
+  });
+}
 }

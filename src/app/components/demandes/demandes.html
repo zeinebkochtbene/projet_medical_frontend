@@ -31,11 +31,11 @@
 {{ medecin.specialite?.nom || 'Non renseignée' }}
     <td>{{ medecin.numeroOrdre || 'Non renseigné' }}</td>
     <td>
-      <button
+      <button class="btn"
         type="button"
         (click)="approve(medecin)"
         >
-        'Approuver'
+        Approuver
       </button>
     </td>
   </tr>

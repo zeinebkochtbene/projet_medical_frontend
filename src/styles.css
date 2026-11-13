@@ -1,1 +1,30 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+    --color-primary: #0F4C4A;
+    --color-accent: #1B807D;
+    --color-bg: #f2f5f9;
+    --color-surface: #ffffff;
+    --color-title: #384152;
+    --color-muted: #66748c;
+    --color-text: #000000;
+    --color-on-dark: #ffffff;
+    --color-placeholder: rgba(0, 0, 0, 0.4);
+
+    --font: "Open Sans", sans-serif;
+    --sidebar-width: 300px;
+    --topbar-height: 70px;
+}
+
+html,
+body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}

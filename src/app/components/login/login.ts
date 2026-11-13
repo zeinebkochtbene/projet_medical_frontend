@@ -30,13 +30,12 @@ export class Login {
 
   this.authService.login(credentials).subscribe({
     next: (response) => {
-      // 1. The chosen button must match the real role of the account
       if (response.role !== this.selectedRole) {
         this.errorMessage =
           this.selectedRole === 'ADMIN'
             ? "Ce compte n'est pas un compte administrateur."
             : "Ce compte n'est pas un compte médecin.";
-        return; // nothing is stored, no redirect
+        return; 
       }
 
       // 2. Store the JWT token + user profile
@@ -49,20 +48,14 @@ export class Login {
         this.router.navigate(['/medecin']);
       }
     },
-    error: (err) => {
-      console.error('Erreur de connexion', err);
+   error: (err) => {
+  console.error('Erreur complète :', err);
+  console.log('Status :', err.status);
+  console.log('URL :', err.url);
+  console.log('Réponse :', err.error);
 
-      if (err.status === 401) {
-        this.errorMessage = 'E-mail ou mot de passe incorrect.';
-      } else if (err.status === 403 && this.selectedRole === 'MEDECIN') {
-        this.errorMessage =
-          err.error?.message ?? "Votre compte n'a pas encore été approuvé.";
-      } else if (err.status === 403) {
-        this.errorMessage = 'Accès refusé.';
-      } else {
-        this.errorMessage = 'Une erreur est survenue. Réessayez.';
-      }
-    },
+  this.errorMessage = err.error.message;
+}
   });
 }
 

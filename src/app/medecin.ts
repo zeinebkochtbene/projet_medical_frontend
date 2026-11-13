@@ -17,7 +17,7 @@ export interface MedecinRequest {
   nom: string;
   prenom: string;
   email: string;
-  specialiteId: number;
+  specialite: Specialite |null;
   numeroOrdre: string;
   approved: boolean;
 }
@@ -61,7 +61,7 @@ export class MedecinService {
 
   approve(id: number): Observable<MedecinResponse> {
     return this.http.put<MedecinResponse>(
-      `${this.apiUrl}/${id}/approve`,
+      `http://localhost:8081/admin/${id}/approve`,
       {}
     );
   }
