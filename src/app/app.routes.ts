@@ -7,6 +7,8 @@ import { Demandes } from './components/demandes/demandes';
 import { ForgotPassword } from './forgot-password/forgot-password';
 import { PageAdmin } from './page-admin/page-admin';
 import { Specialite } from './specialite/specialite';
+import { PageMedecin } from './page-medecin/page-medecin';
+import { PlageHoraire } from './plage-horaire/plage-horaire';
 
 export const routes: Routes = [
     {path:'login',component:Login},
@@ -19,6 +21,8 @@ export const routes: Routes = [
       
       
     ],
+    },
+    {path:'medecin',component:PlageHoraire,
     },
     {path:'inscription-medecin',component:InscriptionMedecin},
     {path:'medecin',component:MedecinHome},
