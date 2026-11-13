@@ -1,10 +1,13 @@
+
 <div class="planning-page">
 
   @if (x === 1) {
 
     <header class="page-header">
       <div class="header-information">
-        <span class="surtitle">Espace médecin {{u.prenom}} {{u.nom}} </span>
+        <span class="surtitle">
+          Espace médecin {{u.prenom}} {{u.nom}}
+        </span>
 
         <h1>Planning des créneaux</h1>
 
@@ -30,9 +33,7 @@
           [disabled]="deconnexionEnCours"
           (click)="logout()"
         >
-          <span class="logout-icon" aria-hidden="true">
-            ↪
-          </span>
+          <span class="logout-icon" aria-hidden="true">↪</span>
 
           @if (deconnexionEnCours) {
             Déconnexion...
@@ -50,9 +51,9 @@
     }
 
     <section class="statistiques">
+
       <article class="statistique">
         <span class="statistique-icone bleu">▦</span>
-
         <div>
           <small>Plages horaires</small>
           <strong>{{ plages.length }}</strong>
@@ -61,7 +62,6 @@
 
       <article class="statistique">
         <span class="statistique-icone vert">✓</span>
-
         <div>
           <small>Créneaux disponibles</small>
           <strong>{{ totalLibres }}</strong>
@@ -70,12 +70,12 @@
 
       <article class="statistique">
         <span class="statistique-icone rouge">●</span>
-
         <div>
           <small>Créneaux réservés</small>
           <strong>{{ totalReserves }}</strong>
         </div>
       </article>
+
     </section>
 
     <section class="planning-card">
@@ -117,14 +117,21 @@
             <i class="pastille reserve"></i>
             Réservé
           </span>
+
+          <span>
+            <i class="pastille indisponible"></i>
+            Hors plage horaire
+          </span>
         </div>
 
       </div>
 
       @if (chargement) {
+
         <div class="chargement">
           Chargement du planning...
         </div>
+
       } @else {
 
         <div class="planning-scroll">
@@ -139,6 +146,7 @@
             </div>
 
             @for (jour of jours; track jour.date) {
+
               <div
                 class="jour-entete"
                 [class.aujourdhui]="estAujourdhui(jour.date)"
@@ -147,6 +155,7 @@
                 <strong>{{ jour.numero }}</strong>
                 <small>{{ jour.mois }}</small>
               </div>
+
             }
 
             <div
@@ -154,6 +163,7 @@
               [style.height.px]="hauteurPlanning"
             >
               @for (heure of heures; track heure) {
+
                 <div
                   class="heure-etiquette"
                   [style.top.px]="
@@ -162,6 +172,7 @@
                 >
                   {{ heure.toString().padStart(2, '0') }}:00
                 </div>
+
               }
             </div>
 
@@ -169,22 +180,25 @@
 
               <div
                 class="jour-colonne"
-                [class.colonne-aujourdhui]="
-                  estAujourdhui(jour.date)
-                "
+                [class.colonne-aujourdhui]="estAujourdhui(jour.date)"
                 [style.height.px]="hauteurPlanning"
               >
 
+                <!-- Lignes des heures -->
                 @for (heure of heures; track heure) {
+
                   <div
                     class="ligne-heure"
                     [style.top.px]="
                       (heure - heureMin) * hauteurHeure
                     "
                   ></div>
+
                 }
 
+                <!-- Lignes des demi-heures -->
                 @for (heure of heures; track heure) {
+
                   <div
                     class="ligne-demi-heure"
                     [style.top.px]="
@@ -192,58 +206,74 @@
                       + hauteurHeure / 2
                     "
                   ></div>
+
                 }
 
+                <!-- Créneaux disponibles et réservés -->
                 @for (
                   creneau of creneauxDuJour(jour.date);
                   track creneau.id
                 ) {
-                 
 
-  
-  @if (!creneau.disponible) {
-    <button
-  type="button"
-  class="creneau"
-  [class.creneau-reserve]="!creneau.disponible"
-  [class.creneau-court]="dureeCreneau(creneau) <= 20"
-  [style.top.px]="creneau.top"
-[style.height.px]="creneau.hauteur"  [disabled]="!creneau.disponible"
-  (click)="selectionnerCreneau(creneau)"
->
-  <span class="creneau-heures">
-    {{ creneau.heureDebut.slice(0, 5) }} – {{ creneau.heureFin.slice(0, 5) }}
-  </span>
-  <strong>Réservé</strong>
-  <small>
-    {{ creneau.patientNom }} {{ creneau.patientPrenom }}
-  </small>
-  <small>
-    Tél : {{ creneau.patientTelephone }}
-  </small>
-</button>
-}
+                  <button
+                    type="button"
+                    class="creneau"
+                    [class.creneau-disponible]="creneau.disponible"
+                    [class.creneau-reserve]="!creneau.disponible"
+                    [class.creneau-court]="dureeCreneau(creneau) <= 20"
+                    [style.top.px]="creneau.top"
+                    [style.height.px]="creneau.hauteur"
+                    [disabled]="!creneau.disponible"
+                    (click)="selectionnerCreneau(creneau)"
+                  >
 
+                    <span class="creneau-heures">
+                      {{ creneau.heureDebut.slice(0, 5) }}
+                      –
+                      {{ creneau.heureFin.slice(0, 5) }}
+                    </span>
+
+                    @if (creneau.disponible) {
+
+                      <small>Disponible</small>
+
+                    } @else {
+
+                      <small>
+                        {{ creneau.patientNom }}
+                        {{ creneau.patientPrenom }}
+                      </small>
+
+                    }
+
+                  </button>
 
                 }
 
               </div>
+
             }
 
           </div>
+
         </div>
+
       }
 
     </section>
 
   } @else if (x === 2) {
 
-    <!-- Formulaire d’ajout ou de modification -->
+    <!-- Formulaire d'ajout ou de modification -->
+
     <section class="formulaire-card">
 
       <header class="formulaire-header">
+
         <div>
-          <span class="surtitle">Gestion des disponibilités</span>
+          <span class="surtitle">
+            Gestion des disponibilités
+          </span>
 
           <h1>
             @if (idEdition === null) {
@@ -266,6 +296,7 @@
         >
           ← Retour au planning
         </button>
+
       </header>
 
       @if (erreur) {
@@ -274,119 +305,129 @@
         </div>
       }
 
-     <form class="formulaire-plage" (ngSubmit)="enregistrer()">
-
-  <div class="formulaire-grid">
-
-    <!-- Date -->
-    <div class="champ">
-      <label for="date">Date *</label>
-      <input
-        type="date"
-        id="date"
-        name="date"
-        class="form-control"
-        [(ngModel)]="date"
-        required
+      <form
+        class="formulaire-plage"
+        (ngSubmit)="enregistrer()"
       >
-    </div>
 
-    <!-- Heure début -->
-    <div class="champ">
-      <label for="heureDebut">Heure de début *</label>
-      <input
-        type="time"
-        id="heureDebut"
-        name="heureDebut"
-        class="form-control"
-        [(ngModel)]="heureDebut"
-        required
-      >
-    </div>
+        <div class="formulaire-grid">
 
-    <!-- Heure fin -->
-    <div class="champ">
-      <label for="heureFin">Heure de fin *</label>
-      <input
-        type="time"
-        id="heureFin"
-        name="heureFin"
-        class="form-control"
-        [(ngModel)]="heureFin"
-        required
-      >
-    </div>
+          <div class="champ">
+            <label for="date">Date *</label>
+            <input
+              type="date"
+              id="date"
+              name="date"
+              class="form-control"
+              [(ngModel)]="date"
+              required
+            >
+          </div>
 
-    <!-- Durée -->
-    <div class="champ">
-      <label for="duree">Durée de chaque créneau *</label>
-      <select
-        id="duree"
-        name="duree"
-        class="form-select"
-        [(ngModel)]="duree"
-        required
-      >
-        <option [ngValue]="15">15 minutes</option>
-        <option [ngValue]="20">20 minutes</option>
-        <option [ngValue]="30">30 minutes</option>
-        <option [ngValue]="45">45 minutes</option>
-        <option [ngValue]="60">60 minutes</option>
-      </select>
-    </div>
+          <div class="champ">
+            <label for="heureDebut">Heure de début *</label>
+            <input
+              type="time"
+              id="heureDebut"
+              name="heureDebut"
+              class="form-control"
+              [(ngModel)]="heureDebut"
+              required
+            >
+          </div>
 
-  </div>
+          <div class="champ">
+            <label for="heureFin">Heure de fin *</label>
+            <input
+              type="time"
+              id="heureFin"
+              name="heureFin"
+              class="form-control"
+              [(ngModel)]="heureFin"
+              required
+            >
+          </div>
 
-  <!-- Résumé -->
-  @if (nbCreneaux > 0) {
-    <div class="resume-plage">
-      <span>Résumé de la plage horaire</span>
+          <div class="champ">
+            <label for="duree">
+              Durée de chaque créneau *
+            </label>
 
-      <div class="resume-informations">
-        <div>
-          <small>Durée totale</small>
-          <strong>
-            {{ heureDebut }} – {{ heureFin }}
-          </strong>
+            <select
+              id="duree"
+              name="duree"
+              class="form-select"
+              [(ngModel)]="duree"
+              required
+            >
+              <option [ngValue]="15">15 minutes</option>
+              <option [ngValue]="20">20 minutes</option>
+              <option [ngValue]="30">30 minutes</option>
+              <option [ngValue]="45">45 minutes</option>
+              <option [ngValue]="60">60 minutes</option>
+            </select>
+          </div>
+
         </div>
 
-        <div>
-          <small>Durée par créneau</small>
-          <strong>{{ duree }} min</strong>
+        @if (nbCreneaux > 0) {
+
+          <div class="resume-plage">
+
+            <span>Résumé de la plage horaire</span>
+
+            <div class="resume-informations">
+
+              <div>
+                <small>Durée totale</small>
+                <strong>
+                  {{ heureDebut }} – {{ heureFin }}
+                </strong>
+              </div>
+
+              <div>
+                <small>Durée par créneau</small>
+                <strong>{{ duree }} min</strong>
+              </div>
+
+              <div>
+                <small>Nombre de créneaux</small>
+                <strong>{{ nbCreneaux }}</strong>
+              </div>
+
+            </div>
+
+          </div>
+
+        }
+
+        <div class="formulaire-actions">
+
+          <button
+            type="button"
+            class="btn-annuler"
+            (click)="afficherListe()"
+          >
+            Annuler
+          </button>
+
+          <button
+            type="submit"
+            class="btn-primary"
+            [disabled]="chargement"
+          >
+            @if (chargement) {
+              Enregistrement...
+            } @else {
+              {{ idEdition === null
+                ? 'Enregistrer la plage'
+                : 'Enregistrer les modifications' }}
+            }
+          </button>
+
         </div>
 
-        <div>
-          <small>Nombre de créneaux</small>
-          <strong>{{ nbCreneaux }}</strong>
-        </div>
-      </div>
-    </div>
-  }
-
-  <div class="formulaire-actions">
-    <button
-      type="button"
-      class="btn-annuler"
-      (click)="afficherListe()"
-    >
-      Annuler
-    </button>
-
-    <button
-      type="submit"
-      class="btn-primary"
-      [disabled]="chargement"
-    >
-      @if (chargement) {
-        Enregistrement...
-      } @else {
-        {{ idEdition === null ? 'Enregistrer la plage' : 'Enregistrer les modifications' }}
-      }
-    </button>
-  </div>
-
-</form>
-
+      </form>
 
     </section>
 

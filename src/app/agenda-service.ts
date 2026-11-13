@@ -1,6 +1,7 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { Auth, LoginResponse } from './services/auth';
 
 const API = 'http://localhost:8081/api/plages-horaires';
 
@@ -64,9 +65,12 @@ export interface PlageBody {
 @Injectable({ providedIn: 'root' })
 export class PlageService {
   private http = inject(HttpClient);
+private authService = inject(Auth);
+   user = JSON.parse(localStorage.getItem('user') || '{}');
 
   private getHeaders() {
     const token = localStorage.getItem('token');
+
 
     return {
       Authorization: `Bearer ${token}`
@@ -74,7 +78,7 @@ export class PlageService {
   }
 
   liste(): Observable<PlageApiResponse[]> {
-    return this.http.get<PlageApiResponse[]>(API, {
+    return this.http.get<PlageApiResponse[]>(`${API}/${this.user.id}`, {
       headers: this.getHeaders()
     });
   }

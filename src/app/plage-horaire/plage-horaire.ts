@@ -126,29 +126,10 @@ private chargerMedecinConnecte(): void {
     this.charger();
   }
 
-  logout(): void {
-    if (this.deconnexionEnCours) {
-      return;
-    }
-
-    this.deconnexionEnCours = true;
-    this.erreur = '';
-
-    this.authService.logout().subscribe({
-      next: () => {
-        this.deconnexionEnCours = false;
-      },
-
-      error: erreur => {
-        console.error('Erreur de déconnexion :', erreur);
-
-        this.deconnexionEnCours = false;
-
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-      }
-    });
-  }
+ logout(){
+    this.authService.logout()
+    
+   }
 
 
   charger(): void {
@@ -211,7 +192,7 @@ private genererCreneauxPlanning(): void {
         (creneau: CreneauApi): CreneauPlanning => {
           const debut = this.heureEnMinutes(creneau.heureDebut);
           const fin = this.heureEnMinutes(creneau.heureFin);
-console.log(creneau)
+console.log(JSON.stringify(creneau, null, 2));
        return {
   ...creneau,
   plageId: plage.id,
