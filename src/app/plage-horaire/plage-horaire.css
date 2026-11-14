@@ -706,3 +706,158 @@ button:disabled {
     width: 100%;
   }
 }
+
+/* =========================================
+   LEGENDE
+========================================= */
+
+.legende {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.legende span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.pastille {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.pastille.disponible {
+  background: #22c55e;
+}
+
+.pastille.reserve {
+  background: #dc2626;
+}
+
+.pastille.indisponible {
+  background: #94a3b8;
+}
+
+
+/* =========================================
+   BASE DES CRENEAUX
+========================================= */
+
+.creneau {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+
+  padding: 5px 8px;
+
+  border: none;
+  border-radius: 7px;
+
+  overflow: hidden;
+  text-align: left;
+
+  font-size: 11px;
+  z-index: 2;
+
+  transition: background 0.2s ease;
+}
+
+.creneau-heures {
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.creneau small {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+
+/* =========================================
+   CRENEAU DISPONIBLE : VERT TRANSPARENT
+========================================= */
+
+.creneau-disponible {
+  background: rgba(34, 197, 94, 0.16);
+
+  border-left: 3px solid #22c55e;
+
+  color: #15803d;
+
+  cursor: pointer;
+}
+
+.creneau-disponible:hover {
+  background: rgba(34, 197, 94, 0.30);
+}
+
+
+/* =========================================
+   CRENEAU RESERVE : ROUGE
+========================================= */
+
+.creneau-reserve {
+  background: rgba(239, 68, 68, 0.17);
+
+  border-left: 3px solid #dc2626;
+
+  color: #991b1b;
+
+  cursor: not-allowed;
+
+  opacity: 1;
+}
+
+.creneau-reserve:disabled {
+  opacity: 1;
+}
+
+
+/* =========================================
+   PETITS CRENEAUX
+========================================= */
+
+.creneau-court {
+  padding: 3px 6px;
+  gap: 1px;
+}
+
+.creneau-court .creneau-heures {
+  font-size: 9px;
+}
+
+.creneau-court small {
+  font-size: 9px;
+}
+
+
+/* =========================================
+   HORS PLAGE HORAIRE : GRIS
+========================================= */
+
+.plage-indisponible {
+  position: absolute;
+
+  left: 0;
+  right: 0;
+
+  background: rgba(148, 163, 184, 0.15);
+
+  pointer-events: none;
+
+  z-index: 0;
+}

@@ -5,6 +5,7 @@ import { finalize, Observable } from 'rxjs';
 import { Router } from '@angular/router';
 
 export interface LoginResponse {
+  id:Number;
   nom: string;
   prenom: string;
   email: string;

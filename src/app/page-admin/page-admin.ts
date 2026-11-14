@@ -29,6 +29,7 @@ setActive(menu: string) {
    }
    logout(){
     this.authService.logout()
+    
    }
 
 }
