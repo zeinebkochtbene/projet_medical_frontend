@@ -8,7 +8,7 @@ import {
 } from '../agenda-service';
 import { Auth } from '../services/auth';
 import { FormsModule } from '@angular/forms';
-import { MathMLAttributes } from 'fullcalendar/preact';
+
 interface JourPlanning {
   date: string;
   nom: string;
