@@ -1,54 +1,1459 @@
-<div class="page-admin">
+<div class="medecin-page">
 
-    <aside class="sidebar">
-        <a class="brand" href="#">
-            <span class="brand__logo">MRDV</span>
-            <span class="brand__name">MediRDV</span>
-        </a>
+  <!-- =====================================================
+       VUE 1 : PLANNING DU MÉDECIN
+       ===================================================== -->
 
-       <nav class="menu" aria-label="Navigation principale">
+  @if (x === 1) {
 
-    <a
-        class="menu__item--active"
-        routerLink="/medecin">
-        <img src="images/time-frame (1)" class="custom-icon">
-        <span>Plages horaires</span>
-    </a>
+    <header class="page-header">
 
-    
+      <div class="header-information">
 
-</nav>
+        <span class="surtitle">
+          Espace médecin
+          {{ user?.prenom ?? '' }}
+          {{ user?.nom ?? '' }}
+        </span>
 
-    
-    </aside>
+        <h1>Planning du jour</h1>
 
-    <div class="main">
+        <p>
+          Consultez les créneaux libres et les rendez-vous
+          confirmés.
+        </p>
 
-        <header class="topbar">
+      </div>
 
-            <div class="user">
+      <div class="header-actions">
 
-                @if(n == 1){
-                    <img
-                        class="user__avatar"
-                        [src]="user.image"
-                        alt="Avatar">
-                }
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="afficherFormulaire()"
+        >
+          <span aria-hidden="true">＋</span>
+          Nouvelle plage
+        </button>
 
-                <span class="user__name">{{ nom }} (Médecin)</span>
+        <button
+          type="button"
+          class="btn btn-outline"
+          (click)="voirSemaine = !voirSemaine"
+        >
+          @if (voirSemaine) {
+            Voir la journée
+          } @else {
+            Voir la semaine
+          }
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-logout"
+          [disabled]="deconnexionEnCours"
+          (click)="logout()"
+        >
+          <span aria-hidden="true">↪</span>
+
+          @if (deconnexionEnCours) {
+            Déconnexion...
+          } @else {
+            Déconnexion
+          }
+        </button>
+
+      </div>
+
+    </header>
+
+    <!-- Erreur -->
+
+    @if (erreur) {
+      <div class="alerte-erreur">
+        {{ erreur }}
+      </div>
+    }
+
+    <!-- Navigation par date -->
+
+    <section class="date-navigation">
+
+      <div class="date-buttons">
+
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Jour précédent"
+          (click)="jourPrecedent()"
+        >
+          ‹
+        </button>
+
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Jour suivant"
+          (click)="jourSuivant()"
+        >
+          ›
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-white"
+          (click)="aujourdHui()"
+        >
+          Aujourd’hui
+        </button>
+
+        <input
+          type="date"
+          class="date-input"
+          [ngModel]="dateSelectionnee"
+          (ngModelChange)="changerDate($event)"
+        />
+
+      </div>
+
+      <h2>{{ titreDateSelectionnee }}</h2>
+
+    </section>
+
+    <!-- Statistiques -->
+
+    <section class="stats-grid">
+
+      <article class="stat-card stat-main">
+        <span>Rendez-vous confirmés</span>
+
+        <strong>
+          {{ totalRendezVousConfirmesDuJour }}
+        </strong>
+
+        <small>
+          Pour la date sélectionnée
+        </small>
+      </article>
+
+      <article class="stat-card">
+        <span>Prochain rendez-vous</span>
+
+        @if (prochainCreneau) {
+
+          <strong>
+            {{ prochainCreneau.heureDebut.slice(0, 5) }}
+          </strong>
+
+          <small>
+            {{ prochainCreneau.patientPrenom ?? '' }}
+            {{ prochainCreneau.patientNom ?? 'Patient' }}
+          </small>
+
+        } @else {
+
+          <strong>—</strong>
+          <small>Aucun rendez-vous confirmé</small>
+
+        }
+      </article>
+
+      <article class="stat-card">
+        <span>Déjà terminés</span>
+
+        <div class="stat-inline">
+          <strong>{{ totalTermines }}</strong>
+
+          <small>
+            sur {{ totalRendezVousConfirmesDuJour }}
+          </small>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span>Créneaux libres</span>
+
+        <strong>
+          {{ totalLibresDuJour }}
+        </strong>
+      </article>
+
+      <article class="stat-card stat-warning">
+        <span>Demandes en attente</span>
+
+        <strong>
+          {{ demandesEnAttente.length }}
+        </strong>
+      </article>
+
+    </section>
+
+    <div class="dashboard-layout">
+
+      <main class="dashboard-main">
+
+        @if (demandesEnAttente.length > 0) {
+
+          <section class="demandes-card">
+
+  <header class="card-title yellow-header">
+
+    <h2>Demandes à valider</h2>
+
+    <span class="counter-badge">
+      {{ demandesEnAttente.length }}
+      demande{{ demandesEnAttente.length > 1 ? 's' : '' }}
+    </span>
+
+  </header>
+@for (rendezVous of rendezVous; track rendezVous.id) {
+
+  @if (!rendezVous.confirme) {
+
+    <article class="demande-row">
+
+      <div class="demande-information">
+
+        <strong>
+          {{ rendezVous.patientPrenom }}
+          {{ rendezVous.patientNom }}
+        </strong>
+
+        <p>
+          {{ rendezVous.dateReservation }}
+          ·
+          {{ rendezVous.heureCreneau }}
+          ·
+          Consultation
+        </p>
+
+        @if (rendezVous.resumeChatbot) {
+
+          <button
+            type="button"
+            class="summary-chip"
+            (click)="ouvrirFichePatient(rendezVous)"
+          >
+            ▣ Résumé des symptômes
+          </button>
+
+        }
+
+      </div>
+
+      <div class="demande-actions">
+
+        <button
+          type="button"
+          class="btn btn-reject"
+          (click)="refuserDemande(rendezVous.id)"
+        >
+          Refuser
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="accepterDemande(rendezVous.id)"
+        >
+          Accepter
+        </button>
+
+      </div>
+
+    </article>
+
+  }
+
+}
+
+  @if (demandesEnAttente.length === 0) {
+
+    <div class="empty-planning">
+      Aucune demande en attente.
+    </div>
+
+  }
+
+</section>
+
+        }
+
+        <!-- =================================================
+             VUE HEBDOMADAIRE
+             ================================================= -->
+
+        @if (voirSemaine) {
+
+          <section class="week-card">
+
+            <div class="week-toolbar">
+
+              <button
+                type="button"
+                class="icon-button"
+                aria-label="Semaine précédente"
+                (click)="semainePrecedente()"
+              >
+                ‹
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-white"
+                (click)="aujourdHui()"
+              >
+                Aujourd’hui
+              </button>
+
+              <button
+                type="button"
+                class="icon-button"
+                aria-label="Semaine suivante"
+                (click)="semaineSuivante()"
+              >
+                ›
+              </button>
+
+              <div class="legende">
+
+                <span>
+                  <i class="pastille disponible"></i>
+                  Créneau libre
+                </span>
+
+                <span>
+                  <i class="pastille reserve"></i>
+                  Rendez-vous confirmé
+                </span>
+
+              </div>
 
             </div>
-            
-            <button class="btn btn--large" type="button" (click)="logout()">
-                <i class="fa fa-sign-out"></i>
-                Déconnexion
-            </button>
-        </header>
 
-        <main class="content">
-            <router-outlet></router-outlet>
-        </main>
+            @if (chargement) {
+
+              <div class="loading-card">
+                Chargement du planning...
+              </div>
+
+            } @else {
+
+              <div class="planning-scroll">
+
+                <div
+                  class="planning-grille"
+                  [style.--nombre-jours]="jours.length"
+                >
+
+                  <div class="coin-entete">
+                    Heure
+                  </div>
+
+                  <!-- En-têtes des jours -->
+
+                  @for (jour of jours; track jour.date) {
+
+                    <div
+                      class="jour-entete"
+                      [class.aujourdhui]="
+                        estAujourdhui(jour.date)
+                      "
+                    >
+                      <span>{{ jour.nom }}</span>
+                      <strong>{{ jour.numero }}</strong>
+                      <small>{{ jour.mois }}</small>
+                    </div>
+
+                  }
+
+                  <!-- Colonne des heures -->
+
+                  <div
+                    class="heures-colonne"
+                    [style.height.px]="hauteurPlanning"
+                  >
+
+                    @for (heure of heures; track heure) {
+
+                      <div
+                        class="heure-etiquette"
+                        [style.top.px]="
+                          (heure - heureMin) *
+                          hauteurHeure
+                        "
+                      >
+                        {{
+                          heure
+                            .toString()
+                            .padStart(2, '0')
+                        }}:00
+                      </div>
+
+                    }
+
+                  </div>
+
+                  <!-- Colonnes des jours -->
+
+                  @for (jour of jours; track jour.date) {
+
+                    <div
+                      class="jour-colonne"
+                      [class.colonne-aujourdhui]="
+                        estAujourdhui(jour.date)
+                      "
+                      [style.height.px]="hauteurPlanning"
+                    >
+
+                      <!-- Grille horaire -->
+
+                      @for (heure of heures; track heure) {
+
+                        <div
+                          class="ligne-heure"
+                          [style.top.px]="
+                            (heure - heureMin) *
+                            hauteurHeure
+                          "
+                        ></div>
+
+                        <div
+                          class="ligne-demi-heure"
+                          [style.top.px]="
+                            (heure - heureMin) *
+                            hauteurHeure +
+                            hauteurHeure / 2
+                          "
+                        ></div>
+
+                      }
+
+                      <!-- Créneaux et rendez-vous confirmés -->
+
+                      @for (
+                        creneau of creneauxDuJour(jour.date);
+                        track creneau.id
+                      ) {
+
+                        <button
+                          type="button"
+                          class="week-creneau"
+                          [class.week-creneau-libre]="
+                            creneauLibre(creneau)
+                          "
+                          [class.week-creneau-reserve]="
+                            rendezVousConfirme(creneau)
+                          "
+                          [style.top.px]="creneau.top"
+                          [style.height.px]="creneau.hauteur"
+                          [disabled]="
+                            rendezVousConfirme(creneau)
+                          "
+                          (click)="selectionnerCreneau(creneau)"
+                        >
+
+                          <span>
+                            {{
+                              creneau.heureDebut.slice(0, 5)
+                            }}
+                            –
+                            {{
+                              creneau.heureFin.slice(0, 5)
+                            }}
+                          </span>
+
+                          @if (
+                            rendezVousConfirme(creneau)
+                          ) {
+
+                            <strong>
+                              {{
+                                creneau.patientPrenom ?? ''
+                              }}
+                              {{
+                                creneau.patientNom ??
+                                'Patient'
+                              }}
+                            </strong>
+
+                            <small>
+                              Rendez-vous confirmé
+                            </small>
+
+                          } @else {
+
+                            <strong>
+                              Disponible
+                            </strong>
+
+                            <small>
+                              Aucun rendez-vous confirmé
+                            </small>
+
+                          }
+
+                        </button>
+
+                      }
+
+                    </div>
+
+                  }
+
+                </div>
+
+              </div>
+
+            }
+
+          </section>
+
+        } @else {
+
+          <!-- =================================================
+               VUE DU JOUR
+               ================================================= -->
+
+          @if (chargement) {
+
+            <div class="loading-card">
+              Chargement du planning...
+            </div>
+
+          } @else {
+
+            <!-- Matin -->
+
+            <section class="day-section">
+
+              <h2 class="period-title">
+                Matin
+              </h2>
+
+              @if (creneauxMatin.length === 0) {
+
+                <div class="empty-planning">
+                  Aucun créneau prévu le matin.
+                </div>
+
+              } @else {
+
+                @for (
+                  creneau of creneauxMatin;
+                  track creneau.id
+                ) {
+
+                  <article
+                    class="appointment-row"
+                    [class.appointment-current]="
+                      rendezVousConfirme(creneau) &&
+                      statutCreneau(creneau) ===
+                        'EN_COURS'
+                    "
+                    [class.appointment-free]="
+                      creneauLibre(creneau)
+                    "
+                  >
+
+                    <div class="appointment-time">
+
+                      <strong>
+                        {{
+                          creneau.heureDebut.slice(0, 5)
+                        }}
+                      </strong>
+
+                      <small>
+                        {{ dureeCreneau(creneau) }} min
+                      </small>
+
+                    </div>
+
+                    <div class="appointment-person">
+
+  @if (rendezVousConfirme(creneau)) {
+
+    <strong>
+      {{ creneau.patientPrenom ?? '' }}
+      {{ creneau.patientNom ?? 'Patient confirmé' }}
+    </strong>
+
+    <small>
+      {{ creneau.typeSoin ?? 'Consultation' }}
+    </small>
+
+    @if (creneau.patientTelephone) {
+
+      <small>
+        Tél. : {{ creneau.patientTelephone }}
+      </small>
+
+    }
+
+  } @else if (
+    creneau.disponible === false &&
+    creneau.confirme === false
+  ) {
+
+    <strong>
+      Demande en attente
+    </strong>
+
+    <small>
+      Rendez-vous en attente de validation
+    </small>
+
+  } @else {
+
+    <strong>
+      Créneau libre
+    </strong>
+
+    <small>
+      Aucun patient sur ce créneau
+    </small>
+
+  }
+
+</div>
+
+<div class="appointment-actions">
+
+  @if (
+    rendezVousConfirme(creneau) &&
+    creneau.resumeDisponible
+  ) {
+
+    <button
+      type="button"
+      class="summary-chip"
+      (click)="ouvrirResume($any(creneau))"
+    >
+      ▣ Résumé des symptômes
+    </button>
+
+  }
+
+  <span
+    class="status-pill"
+    [class.status-finished]="
+      rendezVousConfirme(creneau) &&
+      statutCreneau(creneau) === 'TERMINE'
+    "
+    [class.status-current]="
+      rendezVousConfirme(creneau) &&
+      statutCreneau(creneau) === 'EN_COURS'
+    "
+    [class.status-upcoming]="
+      rendezVousConfirme(creneau) &&
+      statutCreneau(creneau) === 'A_VENIR'
+    "
+    [class.status-free]="
+      creneau.disponible === true
+    "
+    [class.status-attente]="
+      creneau.disponible === false &&
+      creneau.confirme === false
+    "
+  >
+
+    @if (rendezVousConfirme(creneau)) {
+
+      {{ libelleStatut(creneau) }}
+
+    } @else if (
+      creneau.disponible === false &&
+      creneau.confirme === false
+    ) {
+
+      En attente
+
+    } @else {
+
+      Libre
+
+    }
+
+  </span>
+
+</div>
+
+                    <div class="appointment-actions">
+
+                      @if (
+                        rendezVousConfirme(creneau) &&
+                        creneau.resumeDisponible
+                      ) {
+
+                        <button
+                          type="button"
+                          class="summary-chip"
+                          (click)="ouvrirResume($any(creneau))"
+                        >
+                          ▣ Résumé des symptômes
+                        </button>
+
+                      }
+
+                      <span
+                        class="status-pill"
+                        [class.status-finished]="
+                          rendezVousConfirme(creneau) &&
+                          statutCreneau(creneau) ===
+                            'TERMINE'
+                        "
+                        [class.status-current]="
+                          rendezVousConfirme(creneau) &&
+                          statutCreneau(creneau) ===
+                            'EN_COURS'
+                        "
+                        [class.status-upcoming]="
+                          rendezVousConfirme(creneau) &&
+                          statutCreneau(creneau) ===
+                            'A_VENIR'
+                        "
+                        [class.status-free]="
+                          creneauLibre(creneau)
+                        "
+                      >
+                        @if (
+                          rendezVousConfirme(creneau)
+                        ) {
+                          {{ libelleStatut(creneau) }}
+                        } @else {
+                          Libre
+                        }
+                      </span>
+
+                    </div>
+
+                  </article>
+
+                }
+
+              }
+
+            </section>
+
+            <!-- Pause -->
+
+            <div class="pause-row">
+              Pause · 12:00 – 14:00
+            </div>
+
+            <!-- Après-midi -->
+
+            <section class="day-section">
+
+              <h2 class="period-title">
+                Après-midi
+              </h2>
+
+              @if (
+                creneauxApresMidi.length === 0
+              ) {
+
+                <div class="empty-planning">
+                  Aucun créneau prévu l’après-midi.
+                </div>
+
+              } @else {
+
+                @for (
+                  creneau of creneauxApresMidi;
+                  track creneau.id
+                ) {
+
+                  <article
+                    class="appointment-row"
+                    [class.appointment-current]="
+                      rendezVousConfirme(creneau) &&
+                      statutCreneau(creneau) ===
+                        'EN_COURS'
+                    "
+                    [class.appointment-free]="
+                      creneauLibre(creneau)
+                    "
+                  >
+
+                    <div class="appointment-time">
+
+                      <strong>
+                        {{
+                          creneau.heureDebut.slice(0, 5)
+                        }}
+                      </strong>
+
+                      <small>
+                        {{ dureeCreneau(creneau) }} min
+                      </small>
+
+                    </div>
+
+                    <div class="appointment-person">
+
+                      @if (
+                        rendezVousConfirme(creneau)
+                      ) {
+
+                        <strong>
+                          {{
+                            creneau.patientPrenom ?? ''
+                          }}
+                          {{
+                            creneau.patientNom ??
+                            'Patient confirmé'
+                          }}
+                        </strong>
+
+                        <small>
+                          {{
+                            creneau.typeSoin ??
+                            'Consultation'
+                          }}
+                        </small>
+
+                        @if (creneau.patientTelephone) {
+
+                          <small>
+                            Tél. :
+                            {{ creneau.patientTelephone }}
+                          </small>
+
+                        }
+
+                      } @else {
+
+                        <strong>
+                          Créneau libre
+                        </strong>
+
+                        <small>
+                          Aucun rendez-vous confirmé
+                        </small>
+
+                      }
+
+                    </div>
+
+                    <div class="appointment-actions">
+
+                      @if (
+                        rendezVousConfirme(creneau) &&
+                        creneau.resumeDisponible
+                      ) {
+
+                        <button
+                          type="button"
+                          class="summary-chip"
+                          (click)="ouvrirResume($any(creneau))"
+                        >
+                          ▣ Résumé des symptômes
+                        </button>
+
+                      }
+
+                      <span
+                        class="status-pill"
+                        [class.status-finished]="
+                          rendezVousConfirme(creneau) &&
+                          statutCreneau(creneau) ===
+                            'TERMINE'
+                        "
+                        [class.status-current]="
+                          rendezVousConfirme(creneau) &&
+                          statutCreneau(creneau) ===
+                            'EN_COURS'
+                        "
+                        [class.status-upcoming]="
+                          rendezVousConfirme(creneau) &&
+                          statutCreneau(creneau) ===
+                            'A_VENIR'
+                        "
+                        [class.status-free]="
+                          creneauLibre(creneau)
+                        "
+                      >
+                        @if (
+                          rendezVousConfirme(creneau)
+                        ) {
+                          {{ libelleStatut(creneau) }}
+                        } @else {
+                          Libre
+                        }
+                      </span>
+
+                    </div>
+
+                  </article>
+
+                }
+
+              }
+
+            </section>
+
+          }
+
+        }
+
+      </main>
+
+      <!-- Colonne latérale -->
+
+      <aside class="dashboard-sidebar">
+
+        <section class="sidebar-card">
+
+          <span class="surtitle">
+            Prochain rendez-vous confirmé
+          </span>
+
+          @if (prochainCreneau) {
+
+            <h2>
+              {{ prochainCreneau.patientPrenom ?? '' }}
+              {{
+                prochainCreneau.patientNom ??
+                'Patient'
+              }}
+            </h2>
+
+            <p>
+              {{
+                prochainCreneau.heureDebut.slice(0, 5)
+              }}
+              ·
+              {{
+                prochainCreneau.typeSoin ??
+                'Consultation'
+              }}
+              ·
+              {{ dureeCreneau(prochainCreneau) }} min
+            </p>
+
+            @if (prochainCreneau.resume) {
+
+              <div class="chatbot-summary">
+
+                <strong>
+                  ▣ Résumé du chatbot
+                </strong>
+
+                <p>
+                  {{ prochainCreneau.resume }}
+                </p>
+
+                <small>
+                  Orientation seulement, ce n’est pas
+                  un diagnostic.
+                </small>
+
+              </div>
+
+            }
+
+            <button
+              type="button"
+              class="btn btn-primary btn-full"
+              (click)="
+                ouvrirFichePatient($any(prochainCreneau))
+              "
+            >
+              Ouvrir la fiche patient
+            </button>
+
+          } @else {
+
+            <p>
+              Aucun rendez-vous confirmé à venir.
+            </p>
+
+          }
+
+        </section>
+
+        <section class="sidebar-card">
+
+          <span class="surtitle">
+            Avancement
+          </span>
+
+          <p>
+            <strong>{{ totalTermines }}</strong>
+            terminés ·
+
+            <strong>{{ totalEnCours }}</strong>
+            en cours ·
+
+            <strong>{{ totalAVenir }}</strong>
+            à venir
+          </p>
+
+          <div class="progress-track">
+
+            <div
+              class="progress-value"
+              [style.width.%]="pourcentageAvancement"
+            ></div>
+
+          </div>
+
+        </section>
+
+      </aside>
 
     </div>
+
+  }
+
+  <!-- =====================================================
+       VUE 2 : FORMULAIRE DE PLAGE
+       ===================================================== -->
+
+  @else if (x === 2) {
+
+    <header class="page-header">
+
+      <div>
+
+        <span class="surtitle">
+          Gestion des disponibilités
+        </span>
+
+        <h1>
+          @if (idEdition === null) {
+            Nouvelle plage horaire
+          } @else {
+            Modifier la plage horaire
+          }
+        </h1>
+
+        <p>
+          Définissez la date, les horaires et la durée
+          des créneaux.
+        </p>
+
+      </div>
+
+      <div class="header-actions">
+
+        <button
+          type="button"
+          class="btn btn-outline"
+          (click)="afficherListe()"
+        >
+          ← Retour au planning
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-logout"
+          [disabled]="deconnexionEnCours"
+          (click)="logout()"
+        >
+          @if (deconnexionEnCours) {
+            Déconnexion...
+          } @else {
+            Déconnexion
+          }
+        </button>
+
+      </div>
+
+    </header>
+
+    @if (erreur) {
+      <div class="alerte-erreur">
+        {{ erreur }}
+      </div>
+    }
+
+    <section class="form-card">
+
+      <form (ngSubmit)="enregistrer()">
+
+        <div class="form-field">
+
+          <label for="date">
+            Date *
+          </label>
+
+          <input
+            id="date"
+            name="date"
+            type="date"
+            [(ngModel)]="date"
+            required
+          />
+
+        </div>
+
+        <div class="form-grid">
+
+          <div class="form-field">
+
+            <label for="heureDebut">
+              Heure de début *
+            </label>
+
+            <input
+              id="heureDebut"
+              name="heureDebut"
+              type="time"
+              [(ngModel)]="heureDebut"
+              required
+            />
+
+          </div>
+
+          <div class="form-field">
+
+            <label for="heureFin">
+              Heure de fin *
+            </label>
+
+            <input
+              id="heureFin"
+              name="heureFin"
+              type="time"
+              [(ngModel)]="heureFin"
+              required
+            />
+
+          </div>
+
+        </div>
+
+        <div class="form-field">
+
+          <label for="duree">
+            Durée de chaque créneau *
+          </label>
+
+          <select
+            id="duree"
+            name="duree"
+            [(ngModel)]="duree"
+            required
+          >
+            <option [ngValue]="15">15 minutes</option>
+            <option [ngValue]="20">20 minutes</option>
+            <option [ngValue]="30">30 minutes</option>
+            <option [ngValue]="45">45 minutes</option>
+            <option [ngValue]="60">60 minutes</option>
+            <option [ngValue]="90">90 minutes</option>
+          </select>
+
+        </div>
+
+        @if (nbCreneaux > 0) {
+
+          <div class="form-preview">
+
+            <strong>
+              {{ nbCreneaux }}
+              créneau{{ nbCreneaux > 1 ? 'x' : '' }}
+              généré{{ nbCreneaux > 1 ? 's' : '' }}
+            </strong>
+
+            <span>
+              De {{ heureDebut }} à {{ heureFin }},
+              par périodes de {{ duree }} minutes.
+            </span>
+
+          </div>
+
+        } @else if (
+          heureDebut &&
+          heureFin
+        ) {
+
+          <div class="form-preview form-preview-error">
+            La durée choisie ne permet pas de générer
+            un créneau valide.
+          </div>
+
+        }
+
+        <div class="form-actions">
+
+          <button
+            type="button"
+            class="btn btn-white"
+            [disabled]="chargement"
+            (click)="afficherListe()"
+          >
+            Annuler
+          </button>
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="
+              chargement ||
+              nbCreneaux < 1
+            "
+          >
+            @if (chargement) {
+              Enregistrement...
+            } @else if (idEdition === null) {
+              Enregistrer la plage
+            } @else {
+              Enregistrer les modifications
+            }
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+  }
+
+  <!-- =====================================================
+       VUE 3 : FICHE PATIENT
+       ===================================================== -->
+
+  @else if (
+    x === 3 &&
+    patientSelectionne
+  ) {
+
+    <header class="page-header">
+
+      <div>
+
+        <span class="surtitle">
+          Espace médecin {{ nomMedecin }}
+        </span>
+
+        <h1>Fiche patient</h1>
+
+        <p>
+          Informations et résumé du rendez-vous confirmé.
+        </p>
+
+      </div>
+
+      <div class="header-actions">
+
+        <button
+          type="button"
+          class="btn btn-outline"
+          (click)="retourPlanning()"
+        >
+          ← Retour au planning
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-logout"
+          (click)="logout()"
+        >
+          Déconnexion
+        </button>
+
+      </div>
+
+    </header>
+
+    <div class="patient-layout">
+
+      <main>
+
+        <section class="patient-card">
+
+          <header class="patient-identity">
+
+            <div class="patient-avatar">
+              {{ initialesPatient }}
+            </div>
+
+            <div>
+
+              <h2>
+                {{ patientSelectionne.nomComplet }}
+              </h2>
+
+              <p>
+                Patient associé à un rendez-vous confirmé
+              </p>
+
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-outline patient-edit"
+              (click)="modifierPatient()"
+            >
+              Modifier la fiche
+            </button>
+
+          </header>
+
+          <div class="patient-information-grid">
+
+            <div>
+              <span>Nom complet</span>
+
+              <strong>
+                {{ patientSelectionne.nomComplet }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Âge</span>
+
+              <strong>
+                @if (patientSelectionne.age) {
+                  {{ patientSelectionne.age }} ans
+                } @else {
+                  —
+                }
+              </strong>
+            </div>
+
+            <div>
+              <span>Poids</span>
+
+              <strong>
+                @if (patientSelectionne.poids) {
+                  {{ patientSelectionne.poids }} kg
+                } @else {
+                  —
+                }
+              </strong>
+            </div>
+
+            <div>
+              <span>E-mail</span>
+
+              <strong>
+                {{ patientSelectionne.email || '—' }}
+              </strong>
+            </div>
+
+          </div>
+
+        </section>
+
+        <section class="symptoms-card">
+
+          <header>
+
+            <strong>
+              ▣ Résumé des symptômes
+            </strong>
+
+            <span>
+              Produit par le chatbot
+            </span>
+
+          </header>
+
+          <div class="symptoms-grid">
+
+            <div>
+
+              <strong>
+                Symptômes décrits
+              </strong>
+
+              <p>
+                {{
+                  patientSelectionne.resumeSymptomes ||
+                  'Aucun résumé disponible.'
+                }}
+              </p>
+
+            </div>
+
+            <div>
+
+              <strong>
+                Orientation proposée
+              </strong>
+
+              <p>
+                {{
+                  patientSelectionne.orientation ||
+                  '—'
+                }}
+              </p>
+
+            </div>
+
+          </div>
+
+          <div class="medical-warning">
+            Ce résumé est une aide à l’orientation.
+            Ce n’est pas un diagnostic.
+          </div>
+
+        </section>
+
+      </main>
+
+      <aside class="patient-sidebar">
+
+        <section class="sidebar-card">
+
+          <span class="surtitle">
+            Rendez-vous confirmé
+          </span>
+
+          @if (
+            patientSelectionne.rendezVous &&
+            patientSelectionne.rendezVous.length > 0
+          ) {
+
+            @for (
+              rendezVous of patientSelectionne.rendezVous;
+              track rendezVous.id
+            ) {
+
+              <article class="patient-rdv">
+
+                <strong>
+                  {{ rendezVous.date }}
+                  ·
+                  {{ rendezVous.heure }}
+                </strong>
+
+                <span>
+                  {{
+                    rendezVous.typeConsultation ||
+                    'Consultation'
+                  }}
+                </span>
+
+                <span
+                  class="status-pill status-upcoming"
+                >
+                  Confirmé
+                </span>
+
+              </article>
+
+            }
+
+          } @else {
+
+            <p>
+              Aucun rendez-vous associé.
+            </p>
+
+          }
+
+        </section>
+
+      </aside>
+
+    </div>
+
+  }
 
 </div>

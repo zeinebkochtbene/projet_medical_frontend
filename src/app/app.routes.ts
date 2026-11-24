@@ -22,7 +22,7 @@ export const routes: Routes = [
       
     ],
     },
-    {path:'medecin',component:PlageHoraire,
+    {path:'medecin',component:PageMedecin,
     },
     {path:'inscription-medecin',component:InscriptionMedecin},
     {path:'medecin',component:MedecinHome},

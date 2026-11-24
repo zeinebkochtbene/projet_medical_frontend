@@ -1,11 +1,8 @@
-import { Injectable, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Auth, LoginResponse } from './services/auth';
 
 const API = 'http://localhost:8081/api/plages-horaires';
-
-
 
 export interface MedecinApi {
   id: number;
@@ -18,19 +15,27 @@ export interface CreneauApi {
   heureDebut: string;
   heureFin: string;
   disponible: boolean;
+
   motif?: string | null;
-  patientNom?: string | null;
-  patientPrenom?: string | null;
-  patientTelephone?: string | null;
   typeSoin?: string | null;
 }
-
 interface CreneauPlanning extends CreneauApi {
   plageId: number;
   date: string;
   medecinId: number;
   medecinNom: string;
-  
+
+  rendezVousId?: number;
+  confirme: boolean;
+
+  patientId?: number;
+  patientNom?: string;
+  patientPrenom?: string;
+  patientTelephone?: string;
+
+  resume?: string;
+  resumeDisponible: boolean;
+
   top: number;
   hauteur: number;
 }
@@ -44,17 +49,6 @@ export interface PlageApi {
   creneaux?: CreneauApi[];
 }
 
-export interface PlageApiResponse {
-  id: number;
-  date: string;
-  heureDebut: string;
-  heureFin: string;
-  medecin: MedecinApi;
-  creneaux?: CreneauApi[];
-}
-
-
-
 export interface PlageBody {
   date: string;
   heureDebut: string;
@@ -62,50 +56,178 @@ export interface PlageBody {
   dureeCreneau: number;
   medecinId: number;
 }
-@Injectable({ providedIn: 'root' })
+export interface CreneauRendezVousApi {
+  id: number;
+  heureDebut: string;
+  heureFin: string;
+  disponible: boolean;
+  typeSoin?: string | null;
+}
+export interface PatientApi {
+  id: number;
+  nom: string;
+  prenom: string;
+  email?: string | null;
+  telephone?: string | null;
+}
+
+export interface RendezVousApi {
+
+  id: number;
+
+  confirme: boolean;
+
+  dateReservation: string;
+
+  dateCreneau: string;
+
+  heureCreneau: string;
+
+  resumeChatbot?: string | null;
+
+  patientId: number;
+
+  patientNom: string;
+
+  patientPrenom: string;
+
+  patientTelephone?: string | null;
+
+  creneauId: number;
+
+  nomMedecin: string;
+
+  prenomMedecin: string;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
 export class PlageService {
+
   private http = inject(HttpClient);
-private authService = inject(Auth);
-   user = JSON.parse(localStorage.getItem('user') || '{}');
 
-  private getHeaders() {
-    const token = localStorage.getItem('token');
+  private getUserId(): number | null {
+    const valeur = localStorage.getItem('user');
 
+    if (!valeur) {
+      return null;
+    }
 
-    return {
-      Authorization: `Bearer ${token}`
-    };
+    try {
+      const user = JSON.parse(valeur);
+
+      const id = Number(
+        user.id ??
+        user.medecinId ??
+        user.medecin?.id ??
+        user.utilisateur?.id
+      );
+
+      return Number.isInteger(id) && id > 0
+        ? id
+        : null;
+
+    } catch {
+      return null;
+    }
   }
 
-  liste(): Observable<PlageApiResponse[]> {
-    return this.http.get<PlageApiResponse[]>(`${API}/${this.user.id}`, {
-      headers: this.getHeaders()
+  private getHeaders(): HttpHeaders {
+    const token = localStorage.getItem('token');
+
+    if (!token) {
+      return new HttpHeaders();
+    }
+
+    return new HttpHeaders({
+      Authorization: `Bearer ${token}`
     });
+  }
+
+  /**
+   * Plages du médecin connecté.
+   *
+   * Endpoint attendu :
+   * GET /api/plages-horaires/{medecinId}
+   */
+  liste(): Observable<PlageApi[]> {
+    const medecinId = this.getUserId();
+
+    if (medecinId === null) {
+      throw new Error(
+        "L'identifiant du médecin connecté est introuvable."
+      );
+    }
+
+    return this.http.get<PlageApi[]>(
+      `${API}/${medecinId}`,
+      {
+        headers: this.getHeaders()
+      }
+    );
+  }
+
+  /**
+   * Toutes les plages, si le backend expose cet endpoint.
+   */
+  listeToutes(): Observable<PlageApi[]> {
+    return this.http.get<PlageApi[]>(
+      API,
+      {
+        headers: this.getHeaders()
+      }
+    );
   }
 
   creer(body: PlageBody): Observable<PlageApi> {
-    return this.http.post<PlageApi>(API, body, {
-      headers: this.getHeaders()
-    });
+    return this.http.post<PlageApi>(
+      API,
+      body,
+      {
+        headers: this.getHeaders()
+      }
+    );
   }
 
-  modifier(id: number, body: PlageBody): Observable<PlageApi> {
-    return this.http.put<PlageApi>(`${API}/${id}`, body, {
-      headers: this.getHeaders()
-    });
+  modifier(
+    id: number,
+    body: PlageBody
+  ): Observable<PlageApi> {
+    return this.http.put<PlageApi>(
+      `${API}/${id}`,
+      body,
+      {
+        headers: this.getHeaders()
+      }
+    );
   }
 
   supprimer(id: number): Observable<string> {
-    return this.http.delete(`${API}/${id}`, {
-      headers: this.getHeaders(),
-      responseType: 'text'
-    });
+    return this.http.delete(
+      `${API}/${id}`,
+      {
+        headers: this.getHeaders(),
+        responseType: 'text'
+      }
+    );
   }
 
   listeCreneaux(): Observable<CreneauApi[]> {
     return this.http.get<CreneauApi[]>(
       'http://localhost:8081/api/creneaux',
-      { headers: this.getHeaders() }
+      {
+        headers: this.getHeaders()
+      }
     );
   }
-}
+  getPatientById(id:number):Observable<PatientApi>{
+    return this.http.get<PatientApi>(
+      `http://localhost:8081/api/patient/${id}`,
+      {
+        headers: this.getHeaders()
+      }
+    );
+  }
+  }
+

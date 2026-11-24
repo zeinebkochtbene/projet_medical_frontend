@@ -62,25 +62,26 @@ export class Auth {
     return this.token !== null;
   }
 logout(): Observable<string> {
-    const token = localStorage.getItem('token');
+  const token = localStorage.getItem('token');
 
-    const headers = new HttpHeaders({
-      Authorization: `Bearer ${token}`
-    });
+  const headers = new HttpHeaders({
+    Authorization: `Bearer ${token}`
+  });
 
-    return this.http.post(
-      `${this.baseUrl}/logout`,
-      {},
-      {
-        headers,
-        responseType: 'text'
-      }
-    ).pipe(
-      finalize(() => {
-        this.nettoyerSession();
-      })
-    );
-  }
+  return this.http.post(
+    `${this.baseUrl}/logout`,
+    {},
+    {
+      headers,
+      responseType: 'text'
+    }
+  ).pipe(
+    finalize(() => {
+      this.nettoyerSession();
+    })
+  );
+}
+
 
   private nettoyerSession(): void {
     localStorage.removeItem('token');

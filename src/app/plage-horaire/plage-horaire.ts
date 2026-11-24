@@ -1,14 +1,37 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
+
 import {
   CreneauApi,
   PlageApi,
   PlageBody,
-  PlageService
+  PlageService,
+  RendezVousApi
 } from '../agenda-service';
 import { Auth } from '../services/auth';
 import { FormsModule } from '@angular/forms';
+import { RendezVousService } from '../services/rendezvous';
+export interface CreneauPlanning extends CreneauApi {
+  plageId: number;
+  date: string;
 
+  medecinId: number;
+  medecinNom: string;
+
+  rendezVousId?: number;
+  confirme: boolean;
+
+  patientId?: number;
+  patientNom?: string;
+  patientPrenom?: string;
+  patientTelephone?: string;
+
+  resume?: string;
+  resumeDisponible: boolean;
+
+  top: number;
+  hauteur: number;
+}
 interface JourPlanning {
   date: string;
   nom: string;
@@ -16,14 +39,6 @@ interface JourPlanning {
   mois: string;
 }
 
-interface CreneauPlanning extends CreneauApi {
-  plageId: number;
-  date: string;
-  medecinId: number;
-  medecinNom: string;
-  top: number;
-  hauteur: number;
-}
 
 @Component({
   selector: 'app-plage-horaire',
@@ -33,11 +48,13 @@ interface CreneauPlanning extends CreneauApi {
   styleUrl: './plage-horaire.css'
 })
 export class PlageHoraire implements OnInit {
+  rendezVous: RendezVousApi[] = [];
   userStocke = localStorage.getItem('user');
   u = JSON.parse(this.userStocke!);
 
   private service = inject(PlageService);
-  private authService = inject(Auth);
+private rendezVousService = inject(RendezVousService);
+private authService = inject(Auth);
 
   x = 1;
 
@@ -70,6 +87,63 @@ creneaux: CreneauApi[] = [];
   this.genererSemaine(this.dateReference);
   this.charger();
  
+}
+creneauConfirme(creneau: CreneauPlanning): boolean {
+  return creneau.confirme === true;
+}
+refuserDemande(id: number): void {
+  this.erreur = '';
+
+  this.rendezVousService
+    .annuler(id)
+    .subscribe({
+      next: () => {
+        this.charger();
+      },
+
+      error: erreur => {
+        console.error(
+          'Annulation impossible :',
+          erreur
+        );
+
+        this.erreur = this.message(
+          erreur,
+          'Annulation impossible.'
+        );
+      }
+    });
+}
+accepterDemande(id: number): void {
+  this.erreur = '';
+
+  this.rendezVousService
+    .confirmer(id)
+    .subscribe({
+      next: () => {
+        /*
+         * Le rendez-vous devient confirmé.
+         * Après rechargement, le patient apparaît
+         * dans le créneau correspondant.
+         */
+        this.charger();
+      },
+
+      error: erreur => {
+        console.error(
+          'Confirmation impossible :',
+          erreur
+        );
+
+        this.erreur = this.message(
+          erreur,
+          'Confirmation impossible.'
+        );
+      }
+    });
+}
+creneauLibre(creneau: CreneauPlanning): boolean {
+  return !this.creneauConfirme(creneau);
 }
 private chargerMedecinConnecte(): void {
 
@@ -162,50 +236,78 @@ private chargerMedecinConnecte(): void {
 }
 private genererCreneauxPlanning(): void {
   const debutPlanning = this.heureMin * 60;
-  const finPlanning = this.heureMax * 60;
 
   this.creneauxPlanning = this.plages.flatMap(
-  (plage: PlageApi): CreneauPlanning[] =>
-    (plage.creneaux ?? [])
-
-      // Vérifier que le créneau est valide et visible
-      .filter(
-        (creneau: CreneauApi): boolean => {
-          const debut = this.heureEnMinutes(creneau.heureDebut);
-          const fin = this.heureEnMinutes(creneau.heureFin);
-
-          const debutPlage = this.heureEnMinutes(plage.heureDebut);
-          const finPlage = this.heureEnMinutes(plage.heureFin);
-
-          return (
-            fin > debut &&
-            debut >= debutPlage &&
-            fin <= finPlage &&
-            debut >= debutPlanning &&
-            fin <= finPlanning
-          );
-        }
-      )
-
-      // Transformer le créneau en bloc de l’agenda
-      .map(
+    (plage: PlageApi): CreneauPlanning[] =>
+      (plage.creneaux ?? []).map(
         (creneau: CreneauApi): CreneauPlanning => {
-          const debut = this.heureEnMinutes(creneau.heureDebut);
-          const fin = this.heureEnMinutes(creneau.heureFin);
-console.log(JSON.stringify(creneau, null, 2));
-       return {
+
+          const debut =
+            this.heureEnMinutes(creneau.heureDebut);
+
+          const fin =
+            this.heureEnMinutes(creneau.heureFin);
+
+          const rendezVousConfirme = this.rendezVous.find(
+            (rendezVous: RendezVousApi) =>
+              rendezVous.confirme === true &&
+              rendezVous.creneauId === creneau.id
+          );
+
+         const patientNom = rendezVousConfirme?.patientNom;
+const patientPrenom = rendezVousConfirme?.patientPrenom;
+const patientTelephone = rendezVousConfirme?.patientTelephone;
+const patientId = rendezVousConfirme?.patientId;
+
+const resume =
+  rendezVousConfirme?.resumeChatbot?.trim() || undefined;
+
+return {
   ...creneau,
+
   plageId: plage.id,
   date: plage.date,
+
   medecinId: plage.medecin.id,
-  medecinNom: `${plage.medecin.prenom} ${plage.medecin.nom}`,
-  top: ((debut - debutPlanning) / 60) * this.hauteurHeure,
-  hauteur: ((fin - debut) / 60) * this.hauteurHeure
+
+  medecinNom:
+    `${plage.medecin.prenom} ${plage.medecin.nom}`.trim(),
+
+  confirme:
+    rendezVousConfirme !== undefined,
+
+  rendezVousId:
+    rendezVousConfirme?.id,
+
+  patientId: patientId,
+
+patientNom: patientNom,
+
+patientPrenom: patientPrenom,
+
+patientTelephone: patientTelephone ?? undefined,
+
+  typeSoin:
+    creneau.typeSoin ?? undefined,
+
+  resume,
+
+  resumeDisponible:
+    Boolean(resume),
+
+  top:
+    ((debut - debutPlanning) / 60) *
+    this.hauteurHeure,
+
+  hauteur:
+    ((fin - debut) / 60) *
+    this.hauteurHeure
 };
         }
       )
-);
+  );
 }
+
 private heureEnMinutes(heure: string): number {
   const [heures, minutes] = heure
     .split(':')
