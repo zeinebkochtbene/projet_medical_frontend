@@ -251,7 +251,7 @@ accepterDemande(rdvId: number): void {
 
 // Refuser une demande -> supprime la réservation -> libère le créneau
 refuserDemande(rdvId: number): void {
-  (this.rendezVousService as any).supprimer(rdvId).subscribe({
+  (this.rendezVousService as any).annuler(rdvId).subscribe({
     next: () => {
       const rdv = this.rendezVous.find(r => r.id === rdvId);
       
