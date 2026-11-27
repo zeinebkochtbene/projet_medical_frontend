@@ -35,13 +35,7 @@ export interface RendezVousApi {
 
   confirme: boolean;
 
-  dateReservation: string;
-
-  dateCreneau: string;
-
-  heureCreneau: string;
-
-  resumeChatbot?: string | null;
+  refuse: boolean;
 
   patientId: number;
 
@@ -49,13 +43,15 @@ export interface RendezVousApi {
 
   patientPrenom: string;
 
-  patientTelephone?: string | null;
+  patientTelephone?: string;
 
   creneauId: number;
 
-  nomMedecin: string;
+  dateReservation: string;
 
-  prenomMedecin: string;
+  heureCreneau: string;
+
+  resumeChatbot?: string | null;
 }
 
 

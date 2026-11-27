@@ -211,18 +211,24 @@ annulerDemande(id: number): void {
   }
   // Appelez cette méthode dans charger() juste après this.rendezVous = rendezVous ?? [];
 private genererDemandesEnAttente(): void {
+
   this.demandesEnAttente = this.rendezVous
-    .filter((rdv: RendezVousApi) => rdv.confirme === false)
-    .map((rdv: RendezVousApi): DemandePlanning => ({
+
+    .filter(
+      rdv =>
+        !rdv.confirme &&
+        !rdv.refuse
+    )
+
+    .map(rdv => ({
       id: rdv.id,
       patientId: rdv.patientId,
-      patientNom: [rdv.patientPrenom, rdv.patientNom].filter(Boolean).join(' ') || 'Patient',
+      patientNom:
+        `${rdv.patientPrenom} ${rdv.patientNom}`,
       date: rdv.dateReservation,
-      heure: rdv.heureCreneau ? rdv.heureCreneau.slice(0, 5) : '',
-      typeConsultation: 'Consultation',
-      resumeDisponible: Boolean(rdv.resumeChatbot?.trim())
-    }))
-    .sort((a, b) => `${a.date}${a.heure}`.localeCompare(`${b.date}${b.heure}`));
+      heure: rdv.heureCreneau,
+      typeConsultation: 'Consultation'
+    }));
 }
 
 // Accepter une demande -> passe confirme à true -> bascule le créneau en "réservé"
@@ -251,27 +257,43 @@ accepterDemande(rdvId: number): void {
 
 // Refuser une demande -> supprime la réservation -> libère le créneau
 refuserDemande(rdvId: number): void {
-  (this.rendezVousService as any).annuler(rdvId).subscribe({
-    next: () => {
-      const rdv = this.rendezVous.find(r => r.id === rdvId);
-      
-      // Libérer le créneau en mémoire
-      if (rdv) {
-        this.plages.forEach(p => {
-          const c = p.creneaux?.find(cr => cr.id === rdv.creneauId);
-          if (c) c.disponible = true;
-        });
+
+  this.rendezVousService.annuler(rdvId)
+    .subscribe({
+
+      next: () => {
+
+        const rdv = this.rendezVous.find(
+          r => r.id === rdvId
+        );
+        console.log(rdv)
+
+        if (rdv) {
+
+          rdv.refuse = true;
+          rdv.confirme = false;
+
+          this.plages.forEach(p => {
+
+            const c = p.creneaux?.find(
+              cr => cr.id === rdv.creneauId
+            );
+
+            if (c) {
+              c.disponible = true;
+            }
+
+          });
+
+        }
+
+        this.genererDemandesEnAttente();
+        this.genererCreneauxPlanning();
+
       }
 
-      this.rendezVous = this.rendezVous.filter(r => r.id !== rdvId);
-      this.genererDemandesEnAttente();
-      this.genererCreneauxPlanning();
-    },
-    error: (err: any) => {
-      console.error('Erreur lors du refus :', err);
-      this.erreur = this.messageErreur(err, 'Impossible de refuser ce rendez-vous.');
-    }
-  });
+    });
+
 }
 
 // Ouvrir la fiche patient depuis la mini-carte "Demandes à valider"

@@ -208,7 +208,10 @@
   </header>
 @for (rendezVous of rendezVous; track rendezVous.id) {
 
-  @if (!rendezVous.confirme) {
+  @if (
+    !rendezVous.confirme &&
+    !rendezVous.refuse
+  ) {
 
     <article class="demande-row">
 
@@ -223,21 +226,7 @@
           {{ rendezVous.dateReservation }}
           ·
           {{ rendezVous.heureCreneau }}
-          ·
-          Consultation
         </p>
-
-        @if (rendezVous.resumeChatbot) {
-
-          <button
-            type="button"
-            class="summary-chip"
-            (click)="ouvrirFichePatient(rendezVous)"
-          >
-            ▣ Résumé des symptômes
-          </button>
-
-        }
 
       </div>
 
