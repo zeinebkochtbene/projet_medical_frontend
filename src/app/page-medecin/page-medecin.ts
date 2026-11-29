@@ -117,7 +117,8 @@ export class PageMedecin implements OnInit {
   private rendezVousService = inject(RendezVousService);
   private  agendaService = inject(PlageService)
   disponible = false
-confirme = true
+confirme = true;
+  minDate: string = ''
  
 rendezVous: RendezVousApi[] = [];
 
@@ -197,6 +198,11 @@ annulerDemande(id: number): void {
 
   ngOnInit(): void {
     this.recupererUtilisateurConnecte();
+     const today = new Date();
+    const offset = today.getTimezoneOffset();
+    const localDate = new Date(today.getTime() - (offset * 60 * 1000));
+    
+    this.minDate = localDate.toISOString().split('T')[0];
 
     if (
       !this.user ||

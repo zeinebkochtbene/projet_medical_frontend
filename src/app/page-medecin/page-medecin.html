@@ -1070,12 +1070,14 @@
           </label>
 
           <input
-            id="date"
-            name="date"
-            type="date"
-            [(ngModel)]="date"
-            required
-          />
+  id="date"
+  name="date"
+  type="date"
+  [(ngModel)]="date"
+  [min]="minDate"
+  required
+/>
+
 
         </div>
 
