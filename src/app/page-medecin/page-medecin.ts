@@ -1043,7 +1043,7 @@ creneauLibre(
         this.erreur =
           this.messageErreur(
             erreur,
-            'Enregistrement impossible.'
+            'plage horaire existe deja'
           );
       }
     });
