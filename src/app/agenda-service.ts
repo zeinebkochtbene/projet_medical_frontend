@@ -78,6 +78,7 @@ export interface RendezVousApi {
   confirme: boolean;
 
   refuse: boolean;
+  dateCreneau?: string;
 
   patientId: number;
 
