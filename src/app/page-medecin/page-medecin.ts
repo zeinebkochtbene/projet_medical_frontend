@@ -1024,9 +1024,11 @@ peutSupprimerCreneau(creneau: CreneauPlanning): boolean {
 
 supprimerCreneau(creneau: CreneauPlanning): void {
 
+  const heureDebut = creneau.heureDebut.slice(0, 5);
+  const heureFin = creneau.heureFin.slice(0, 5);
 
   const confirmation = confirm(
-    'Voulez-vous vraiment supprimer ce créneau ?'
+    `Voulez-vous vraiment supprimer le créneau de ${heureDebut} à ${heureFin} ?`
   );
 
   if (!confirmation) {
