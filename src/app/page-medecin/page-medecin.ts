@@ -950,6 +950,13 @@ enregistrer(): void {
     this.erreur = "L'heure de fin doit être après l'heure de début.";
     return;
   }
+  // Pause déjeuner : aucun créneau entre 12:00 et 14:00
+const debutPause = 12 * 60;
+const finPause = 14 * 60;
+
+if (debut < finPause && fin > debutPause) {
+  this.erreur = 'Les horaires entre 12:00 et 14:00 sont réservés à la pause. Choisissez une plage avant 12:00 ou après 14:00.';
+  return;}
 
   if (
     Number(this.duree) <= 0
