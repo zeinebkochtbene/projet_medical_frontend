@@ -1011,7 +1011,39 @@ if (debut < finPause && fin > debutPause) {
     }
   });
 }
+peutSupprimerCreneau(creneau: CreneauPlanning): boolean {
 
+  return (
+    creneau.disponible === true ||
+    (
+      new Date(`${creneau.date}T${creneau.heureFin}`) <
+      new Date()
+    )
+  );
+}
+
+supprimerCreneau(creneau: CreneauPlanning): void {
+
+
+  const confirmation = confirm(
+    'Voulez-vous vraiment supprimer ce créneau ?'
+  );
+
+  if (!confirmation) {
+    return;
+  }
+
+  this.agendaService.supprimerCreneau(creneau.id).subscribe({
+    next: () => {
+      this.charger();
+    },
+
+    error: (err) => {
+      console.error(err);
+      this.erreur = 'Erreur lors de la suppression du créneau.';
+    }
+  });
+}
 
 
   selectionnerCreneau(

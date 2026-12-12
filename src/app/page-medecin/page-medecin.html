@@ -657,59 +657,27 @@
     }
 
   </span>
+ <div class="creneau-actions">
+
+  @if (peutSupprimerCreneau(creneau)) {
+
+    <button
+      type="button"
+      class="btn-supprimer"
+      (click)="supprimerCreneau(creneau)">
+      🗑 Supprimer
+    </button>
+
+  }
 
 </div>
+</div>
 
-                    <div class="appointment-actions">
 
-                      @if (
-                        rendezVousConfirme(creneau) &&
-                        creneau.resumeDisponible
-                      ) {
-
-                        <button
-                          type="button"
-                          class="summary-chip"
-                          (click)="ouvrirResume($any(creneau))"
-                        >
-                          ▣ Résumé des symptômes
-                        </button>
-
-                      }
-
-                      <span
-                        class="status-pill"
-                        [class.status-finished]="
-                          rendezVousConfirme(creneau) &&
-                          statutCreneau(creneau) ===
-                            'TERMINE'
-                        "
-                        [class.status-current]="
-                          rendezVousConfirme(creneau) &&
-                          statutCreneau(creneau) ===
-                            'EN_COURS'
-                        "
-                        [class.status-upcoming]="
-                          rendezVousConfirme(creneau) &&
-                          statutCreneau(creneau) ===
-                            'A_VENIR'
-                        "
-                        [class.status-free]="
-                          creneauLibre(creneau)
-                        "
-                      >
-                        @if (
-                          rendezVousConfirme(creneau)
-                        ) {
-                          {{ libelleStatut(creneau) }}
-                        } @else {
-                          Libre
-                        }
-                      </span>
-
-                    </div>
+                  
 
                   </article>
+                  
 
                 }
 
@@ -864,9 +832,22 @@
                           Libre
                         }
                       </span>
+                     
+
+  <div class="creneau-actions">
+@if (peutSupprimerCreneau(creneau)) {
+    <button
+      type="button"
+      class="btn-supprimer"
+      (click)="supprimerCreneau(creneau)">
+      🗑 Supprimer
+    </button>
+  }
+  </div>
+
 
                     </div>
-
+                      
                   </article>
 
                 }

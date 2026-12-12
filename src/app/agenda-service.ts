@@ -102,7 +102,19 @@ export interface RendezVousApi {
   providedIn: 'root'
 })
 export class PlageService {
+supprimerCreneau(id: number) {
+  const token = localStorage.getItem('token');
 
+  return this.http.delete(
+    `http://localhost:8081/api/creneaux/${id}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      },
+      responseType: 'text'
+    }
+  );
+}
   private http = inject(HttpClient);
 
   private getUserId(): number | null {

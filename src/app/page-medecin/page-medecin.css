@@ -1368,3 +1368,39 @@ select:focus-visible {
     gap: 9px;
   }
 }
+
+.creneau-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.btn-modifier,
+.btn-supprimer {
+  border: none;
+  padding: 8px 13px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-modifier {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.btn-modifier:hover {
+  background: #bae6fd;
+}
+
+.btn-supprimer {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.btn-supprimer:hover {
+  background: #fecaca;
+}
