@@ -363,6 +363,7 @@ ouvrirResume(demande: DemandePlanning): void {
       },
 
       error: erreur => {
+        
         console.error(
           'Erreur de chargement :',
           erreur
@@ -374,6 +375,7 @@ ouvrirResume(demande: DemandePlanning): void {
           erreur,
           'Chargement du planning impossible.'
         );
+        this.router.navigateByUrl('/login');
       }
     });
     this.rendezVousService.liste().subscribe({
@@ -917,109 +919,92 @@ creneauLibre(
     );
   }
 
+enregistrer(): void {
+  this.erreur = '';
+  if (
+    !this.date ||
+    !this.heureDebut ||
+    !this.heureFin
+  ) {
+    this.erreur = 'La date et les horaires sont obligatoires.';
+    return;
+  }
 
-  enregistrer(): void {
-    this.erreur = '';
+  const maintenant = new Date();
+  const dateDebut = new Date(`${this.date}T${this.heureDebut}`);
+  const dateFin = new Date(`${this.date}T${this.heureFin}`);
 
-    if (
-      !this.date ||
-      !this.heureDebut ||
-      !this.heureFin
-    ) {
-      this.erreur =
-        'La date et les horaires sont obligatoires.';
+  if (dateDebut < maintenant || dateFin < maintenant) {
+    this.erreur = "La date et l'heure de début ou de fin doivent être supérieures ou égales à maintenant.";
+    return;
+  }
 
-      return;
-    }
+  const debut = this.heureEnMinutes(
+    this.heureDebut
+  );
+  const fin = this.heureEnMinutes(
+    this.heureFin
+  );
 
-    const debut =
-      this.heureEnMinutes(
-        this.heureDebut
-      );
+  if (fin <= debut) {
+    this.erreur = "L'heure de fin doit être après l'heure de début.";
+    return;
+  }
 
-    const fin =
-      this.heureEnMinutes(
-        this.heureFin
-      );
+  if (
+    Number(this.duree) <= 0
+  ) {
+    this.erreur = 'La durée doit être supérieure à zéro.';
+    return;
+  }
 
-    if (fin <= debut) {
-      this.erreur =
-        "L'heure de fin doit être après l'heure de début.";
+  if (this.medecinId === null) {
+    this.erreur = "L'identifiant du médecin est obligatoire.";
+    return;
+  }
 
-      return;
-    }
+  const body: PlageBody = {
+    date: this.date,
+    heureDebut: this.normaliserHeure(
+      this.heureDebut
+    ),
+    heureFin: this.normaliserHeure(
+      this.heureFin
+    ),
+    dureeCreneau: Number(this.duree),
+    medecinId: this.medecinId
+  };
 
-    if (
-      Number(this.duree) <= 0
-    ) {
-      this.erreur =
-        'La durée doit être supérieure à zéro.';
-
-      return;
-    }
-
-    if (this.medecinId === null) {
-      this.erreur =
-        "L'identifiant du médecin est obligatoire.";
-
-      return;
-    }
-
-    const body: PlageBody = {
-      date: this.date,
-
-      heureDebut:
-        this.normaliserHeure(
-          this.heureDebut
-        ),
-
-      heureFin:
-        this.normaliserHeure(
-          this.heureFin
-        ),
-
-      dureeCreneau:
-        Number(this.duree),
-
-      medecinId:
-        this.medecinId
-    };
-
-    this.chargement = true;
-
-    const requete =
-      this.idEdition === null
-        ? this.plageService.creer(body)
-        : this.plageService.modifier(
-            this.idEdition,
-            body
-          );
-
-    requete.subscribe({
-      next: () => {
-        this.chargement = false;
-        this.idEdition = null;
-        this.x = 1;
-
-        this.charger();
-      },
-
-      error: erreur => {
-        console.error(
-          'Erreur enregistrement :',
-          erreur
+  this.chargement = true;
+  const requete =
+    this.idEdition === null
+      ? this.plageService.creer(body)
+      : this.plageService.modifier(
+          this.idEdition,
+          body
         );
 
-        this.chargement = false;
+  requete.subscribe({
+    next: () => {
+      this.chargement = false;
+      this.idEdition = null;
+      this.x = 1;
+      this.charger();
+    },
+    error: erreur => {
+      console.error(
+        'Erreur enregistrement :',
+        erreur
+      );
+      this.chargement = false;
+      this.erreur = this.messageErreur(
+        erreur,
+        'plage horaire existe deja'
+      );
+    }
+  });
+}
 
-        this.erreur =
-          this.messageErreur(
-            erreur,
-            'plage horaire existe deja'
-          );
-      }
-    });
-  }
 
 
   selectionnerCreneau(
