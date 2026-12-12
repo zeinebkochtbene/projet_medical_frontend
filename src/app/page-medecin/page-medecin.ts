@@ -263,43 +263,15 @@ accepterDemande(rdvId: number): void {
 
 // Refuser une demande -> supprime la réservation -> libère le créneau
 refuserDemande(rdvId: number): void {
-
-  this.rendezVousService.annuler(rdvId)
-    .subscribe({
-
-      next: () => {
-
-        const rdv = this.rendezVous.find(
-          r => r.id === rdvId
-        );
-        console.log(rdv)
-
-        if (rdv) {
-
-          rdv.refuse = true;
-          rdv.confirme = false;
-
-          this.plages.forEach(p => {
-
-            const c = p.creneaux?.find(
-              cr => cr.id === rdv.creneauId
-            );
-
-            if (c) {
-              c.disponible = true;
-            }
-
-          });
-
-        }
-
-        this.genererDemandesEnAttente();
-        this.genererCreneauxPlanning();
-
-      }
-
-    });
-
+  this.rendezVousService.annuler(rdvId).subscribe({
+    next: () => {
+      this.charger();
+    },
+    error: (err: any) => {
+      console.error('Erreur lors du refus :', err);
+      this.erreur = this.messageErreur(err, 'Impossible de refuser ce rendez-vous.');
+    }
+  });
 }
 
 // Ouvrir la fiche patient depuis la mini-carte "Demandes à valider"
