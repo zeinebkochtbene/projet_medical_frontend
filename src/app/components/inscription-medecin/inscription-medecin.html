@@ -1,10 +1,18 @@
 <main class="page">
+
   <section class="brand">
     <p class="logo">MediRDV</p>
+
     <div>
       <h1>Rejoignez MediRDV.</h1>
-      <p>Demandez votre accès en quelques minutes. L'administrateur vérifie vos justificatifs professionnels avant d'activer votre compte.</p>
+
+      <p>
+        Demandez votre accès en quelques minutes.
+        L'administrateur vérifie vos justificatifs professionnels
+        avant d'activer votre compte.
+      </p>
     </div>
+
     <ol>
       <li>Envoyez votre demande</li>
       <li>L'administrateur la vérifie</li>
@@ -13,58 +21,95 @@
   </section>
 
   <section class="panel">
-    <form class="card" (ngSubmit)="onSignup()">
-      <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
-      <h2>Demande d'accès</h2>
-      <p class="muted">Renseignez vos informations professionnelles.</p>
 
+    <form class="card" (ngSubmit)="onSignup()">
+
+      <p class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </p>
+
+      <h2>Demande d'accès</h2>
+
+      <p class="muted">
+        Renseignez vos informations professionnelles.
+      </p>
+
+      <p class="muted">
+        Les champs marqués d'un * sont obligatoires.
+      </p>
+
+      <!-- Nom et prénom -->
       <div class="grid">
         <div>
-          <label for="nom">Nom</label>
-          <input id="nom" name="nom" type="text" [(ngModel)]="nom"  required>
+          <label for="nom">Nom <span class="required">*</span></label>
+          <input id="nom" name="nom" type="text" [(ngModel)]="nom" required>
         </div>
+
         <div>
-          <label for="prenom">Prénom</label>
-          <input id="prenom" name="prenom" type="text" [(ngModel)]="prenom"  required>
+          <label for="prenom">Prénom <span class="required">*</span></label>
+          <input id="prenom" name="prenom" type="text" [(ngModel)]="prenom" required>
         </div>
       </div>
 
-      <label for="email">E-mail professionnel</label>
-      <input id="email" name="email" type="email" [(ngModel)]="email"  required>
+      <!-- Sexe et date de naissance -->
+      <div class="grid">
+        <div>
+          <label for="sexe">Sexe <span class="required">*</span></label>
+          <select id="sexe" name="sexe" [(ngModel)]="sexe" required>
+            <option value="" disabled>Choisir votre sexe</option>
+            <option value="HOMME">Homme</option>
+            <option value="FEMME">Femme</option>
+          </select>
+        </div>
 
-      <label for="motDePasse">Mot de passe</label>
-      <input id="motDePasse" name="motDePasse" type="password" [(ngModel)]="motDePasse" placeholder="••••••••" required>
+        <div>
+          <label for="dateNaissance">
+            Date de naissance <span class="required">*</span>
+          </label>
+          <input id="dateNaissance" name="dateNaissance" type="date"
+                 [(ngModel)]="dateNaissance" required>
+        </div>
+      </div>
 
-      <label for="confirmMotDePasse">Confirmer le mot de passe</label>
-      <input id="confirmMotDePasse" name="confirmMotDePasse" type="password" [(ngModel)]="confirmMotDePasse" placeholder="••••••••" required>
+      <!-- Email -->
+      <label for="email">E-mail professionnel <span class="required">*</span></label>
+      <input id="email" name="email" type="email" [(ngModel)]="email" required>
 
+      <!-- Mot de passe -->
+      <label for="motDePasse">Mot de passe <span class="required">*</span></label>
+      <input id="motDePasse" name="motDePasse" type="password"
+             [(ngModel)]="motDePasse" placeholder="••••••••" required>
 
-     
-<label for="specialiteId">Spécialité</label>
+      <!-- Confirmation mot de passe -->
+      <label for="confirmMotDePasse">
+        Confirmer le mot de passe <span class="required">*</span>
+      </label>
+      <input id="confirmMotDePasse" name="confirmMotDePasse" type="password"
+             [(ngModel)]="confirmMotDePasse" placeholder="••••••••" required>
 
-<select
-  id="specialiteId"
-  name="specialiteId"
-  [(ngModel)]="specialiteId"
-  required
->
-  <option [ngValue]="null" disabled>
-    Choisir une spécialité
-  </option>
+      <!-- Spécialité -->
+      <label for="specialiteId">Spécialité <span class="required">*</span></label>
+      <select id="specialiteId" name="specialiteId" [(ngModel)]="specialiteId" required>
+        <option [ngValue]="null" disabled>Choisir une spécialité</option>
+        @for (specialite of specialites; track specialite.id) {
+          <option [ngValue]="specialite.id">{{ specialite.nom }}</option>
+        }
+      </select>
 
-  @for (specialite of specialites; track specialite.id) {
-    <option [ngValue]="specialite.id">
-      {{ specialite.nom }}
-    </option>
-  }
-</select>
-
-      <label for="numeroOrdre">Numéro d'Ordre des Médecins / diplôme</label>
-      <input id="numeroOrdre" name="numeroOrdre" type="text" [(ngModel)]="numeroOrdre"  required>
+      <!-- Numéro d'ordre -->
+      <label for="numeroOrdre">
+        Numéro d'Ordre des Médecins / diplôme <span class="required">*</span>
+      </label>
+      <input id="numeroOrdre" name="numeroOrdre" type="text"
+             [(ngModel)]="numeroOrdre" required>
 
       <button type="submit" class="btn">Envoyer la demande</button>
-      <p class="muted center">Déjà un accès ? <a routerLink="/login">Se connecter</a></p>
-      
+
+      <p class="muted center">
+        Déjà un accès ? <a routerLink="/login">Se connecter</a>
+      </p>
+
     </form>
   </section>
+
 </main>

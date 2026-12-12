@@ -1,4 +1,3 @@
-
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, Router } from '@angular/router';
@@ -21,6 +20,8 @@ export class InscriptionMedecin implements OnInit {
 
   nom = '';
   prenom = '';
+  sexe = '';
+  dateNaissance = '';
   email = '';
   motDePasse = '';
   confirmMotDePasse = '';
@@ -46,65 +47,87 @@ export class InscriptionMedecin implements OnInit {
   }
 
   onSignup(): void {
-  if (
-    !this.nom ||
-    !this.prenom ||
-    !this.email ||
-    !this.motDePasse ||
-    !this.confirmMotDePasse ||
-    this.specialiteId == null ||
-    !this.numeroOrdre
-  ) {
-    this.errorMessage = 'Veuillez remplir tous les champs.';
-    return;
-  }
 
-  if (this.motDePasse !== this.confirmMotDePasse) {
-    this.errorMessage = 'Les mots de passe ne correspondent pas.';
-    return;
-  }
-
-  // Retrieve the selected specialty
-  const selectedSpecialite = this.specialites.find(
-    s => s.id === Number(this.specialiteId)
-  );
-
-  if (!selectedSpecialite) {
-    this.errorMessage = 'Veuillez sélectionner une spécialité valide.';
-    return;
-  }
-
-  this.errorMessage = '';
-
-  const doctorData = {
-    nom: this.nom,
-    prenom: this.prenom,
-    email: this.email,
-    motDePasse: this.motDePasse,
-    confirmMotDePasse: this.confirmMotDePasse,
-    specialite: {
-      id: selectedSpecialite.id,
-      nom: selectedSpecialite.nom
-    },
-    numeroOrdre: this.numeroOrdre,
-    role: 'MEDECIN',
-    approved: false
-  };
-
-  console.log('Doctor data:', doctorData);
-
-  this.authService.signupMedecin(doctorData).subscribe({
-    next: (response) => {
-      console.log('Inscription réussie:', response);
-      this.router.navigate(['/login']);
-    },
-    error: (err) => {
-      console.error("Erreur lors de l'inscription:", err);
-      this.errorMessage =
-        err.error?.message ||
-        (typeof err.error === 'string' ? err.error : null) ||
-        'Une erreur est survenue.';
+    // Vérification des champs obligatoires
+    if (
+      !this.nom.trim() ||
+      !this.prenom.trim() ||
+      !this.sexe ||
+      !this.dateNaissance ||
+      !this.email.trim() ||
+      !this.motDePasse ||
+      !this.confirmMotDePasse ||
+      this.specialiteId == null ||
+      !this.numeroOrdre.trim()
+    ) {
+      this.errorMessage = 'Veuillez remplir tous les champs obligatoires.';
+      return;
     }
-  });
-}
+
+    // Vérification des mots de passe
+    if (this.motDePasse !== this.confirmMotDePasse) {
+      this.errorMessage = 'Les mots de passe ne correspondent pas.';
+      return;
+    }
+
+    // Vérification de la date de naissance
+    const date = new Date(this.dateNaissance);
+    const aujourdHui = new Date();
+
+    if (isNaN(date.getTime()) || date > aujourdHui) {
+      this.errorMessage = 'Veuillez saisir une date de naissance valide.';
+      return;
+    }
+
+    // Vérification du sexe
+    if (this.sexe !== 'HOMME' && this.sexe !== 'FEMME') {
+      this.errorMessage = 'Veuillez sélectionner un sexe valide.';
+      return;
+    }
+
+    // Récupération de la spécialité sélectionnée
+    const selectedSpecialite = this.specialites.find(
+      s => s.id === Number(this.specialiteId)
+    );
+
+    if (!selectedSpecialite) {
+      this.errorMessage = 'Veuillez sélectionner une spécialité valide.';
+      return;
+    }
+
+    this.errorMessage = '';
+
+    // Données envoyées au backend Spring Boot
+    const doctorData = {
+      nom: this.nom,
+      prenom: this.prenom,
+      sexe: this.sexe,
+      dateNaissance: this.dateNaissance,
+      email: this.email,
+      motDePasse: this.motDePasse,
+      confirmMotDePasse: this.confirmMotDePasse,
+      specialite: {
+        id: selectedSpecialite.id,
+        nom: selectedSpecialite.nom
+      },
+      numeroOrdre: this.numeroOrdre,
+      role: 'MEDECIN',
+      approved: false
+    };
+
+    this.authService.signupMedecin(doctorData).subscribe({
+      next: (response) => {
+        console.log('Inscription réussie:', response);
+        this.router.navigate(['/login']);
+      },
+      error: (err) => {
+        console.error("Erreur lors de l'inscription:", err);
+
+        this.errorMessage =
+          err.error?.message ||
+          (typeof err.error === 'string' ? err.error : null) ||
+          'Une erreur est survenue.';
+      }
+    });
+  }
 }
