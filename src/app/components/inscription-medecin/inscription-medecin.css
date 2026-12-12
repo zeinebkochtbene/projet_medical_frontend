@@ -23,7 +23,11 @@
 
     --font: "Open Sans", sans-serif;
 }
-
+.required {
+  color: #e53935;
+  font-weight: bold;
+  margin-left: 3px;
+}
 /* 2. Page ----------------------------------------------------------------- */
 .page {
     display: grid;
