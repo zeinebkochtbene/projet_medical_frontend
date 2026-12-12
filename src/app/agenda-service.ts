@@ -69,6 +69,7 @@ export interface PatientApi {
   prenom: string;
   email?: string | null;
   telephone?: string | null;
+  dateNaissance?: string;
 }
 
 export interface RendezVousApi {

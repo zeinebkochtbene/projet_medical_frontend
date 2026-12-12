@@ -12,7 +12,7 @@ export interface PatientApi {
   id: number;
   nom: string;
   prenom: string;
-
+  dateNaissance?: string;
   email?: string | null;
   telephone?: string | null;
 }
@@ -52,6 +52,8 @@ export interface RendezVousApi {
   heureCreneau: string;
 
   resumeChatbot?: string | null;
+  age:Number;
+  poids:Number;
 }
 
 

@@ -1099,7 +1099,9 @@ creneauLibre(
         this.patientSelectionne = {
 
           id: patient.id,
-
+          age: patient.dateNaissance
+            ? Math.floor((Date.now() - +new Date(patient.dateNaissance)) / 31557600000)
+            : 0,
           nomComplet:
             `${patient.prenom} ${patient.nom}`,
 
