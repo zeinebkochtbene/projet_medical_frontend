@@ -274,15 +274,12 @@ refuserDemande(rdvId: number): void {
   });
 }
 
-// Ouvrir la fiche patient depuis la mini-carte "Demandes à valider"
-ouvrirResume(demande: DemandePlanning): void {
-  const rdv = this.rendezVous.find(r => r.id === demande.id);
-  if (rdv) {
-    this.ouvrirFichePatient(rdv);
-  }
+
+// Ouvrir la fiche patient depuis la mini-carte ou le planning
+ouvrirResume(demande: any): void {
+  const rdv = this.rendezVous.find(r => r.id === (demande.rendezVousId ?? demande.id));
+  this.ouvrirFichePatient(rdv ? { ...rdv, ...demande } : demande);
 }
-
-
 
 
 
@@ -1084,59 +1081,106 @@ supprimerCreneau(creneau: CreneauPlanning): void {
 
   /*
    * FICHE PATIENT
-   */ouvrirFichePatient(rdv: RendezVousApi): void {
+   */ouvrirFichePatient(rdv: any): void {
+  const patientId = rdv?.patientId;
+  if (!patientId) {
+    return;
+  }
 
-  this.agendaService
-    .getPatientById(rdv.patientId)
-    .subscribe({
+  this.agendaService.getPatientById(patientId).subscribe({
+    next: (patient: any) => {
+      console.log('Patient reçu :', patient);
+      console.log('RDV / Créneau reçu :', rdv);
 
-      next: (patient) => {
+      const ageCalcule =
+        patient?.age ??
+        (patient?.dateNaissance
+          ? Math.floor((Date.now() - +new Date(patient.dateNaissance)) / 31557600000)
+          : null);
 
-        console.log(patient);
+      const dateRdv =
+        rdv?.dateCreneau ??
+        rdv?.date ??
+        rdv?.dateReservation ??
+        '';
 
-        this.patientSelectionne = {
+      const heureBrute =
+        rdv?.heureCreneau ??
+        rdv?.heureDebut ??
+        rdv?.heure ??
+        '';
 
-          id: patient.id,
-          age: patient.dateNaissance
-            ? Math.floor((Date.now() - +new Date(patient.dateNaissance)) / 31557600000)
-            : 0,
-          nomComplet:
-            `${patient.prenom} ${patient.nom}`,
+      const resumeTexte =
+        rdv?.resumeChatbot ??
+        rdv?.resume ??
+        undefined;
 
-          telephone:
-            patient.telephone ?? undefined,
+      this.patientSelectionne = {
+        id: patient?.id ?? patientId,
+        age: this.calculerAge(patient),
+        nomComplet:
+          `${patient?.prenom ?? ''} ${patient?.nom ?? ''}`.trim() ||
+          `${rdv?.patientPrenom ?? ''} ${rdv?.patientNom ?? ''}`.trim() ||
+          'Patient',
+        telephone: patient?.telephone ?? rdv?.patientTelephone ?? undefined,
+        email: patient?.email ?? undefined,
+        resumeSymptomes: resumeTexte,
+        orientation:
+          rdv?.specialiteRecommandee ??
+          rdv?.specialite ??
+          patient?.specialiteRecommandee ??
+          undefined,
+        rendezVous: [
+          {
+            id: rdv?.rendezVousId ?? rdv?.id ?? 0,
+            date: dateRdv,
+            heure: heureBrute ? String(heureBrute).slice(0, 5) : '',
+            confirme: rdv?.confirme ?? true,
+            resume: resumeTexte,
+            typeConsultation: rdv?.typeSoin ?? rdv?.typeConsultation ?? 'Consultation'
+          }
+        ]
+      };
 
-          email:
-            patient.email ?? undefined,
-
-          resumeSymptomes:
-            rdv.resumeChatbot ?? undefined,
-
-          rendezVous: [
-            {
-              id: rdv.id,
-              date: rdv.dateReservation,
-              heure: rdv.heureCreneau
-                ? rdv.heureCreneau.slice(0, 5)
-                : '',
-              confirme: rdv.confirme,
-              resume:
-                rdv.resumeChatbot ?? undefined
-            }
-          ]
-        };
-
-        this.x = 3;
-
-      },
-
-      error: (err) => {
-        console.error(err);
-      }
-
-    });
-
+      this.x = 3;
+    },
+    error: (err) => {
+      console.error('Erreur chargement fiche patient :', err);
+    }
+  });
 }
+
+private calculerAge(patient: any): number | undefined {
+    if (typeof patient?.age === 'number' && patient.age > 0) {
+      return patient.age;
+    }
+
+    const rawDate =
+      patient?.dateNaissance ??
+      patient?.date_naissance ??
+      patient?.dateDeNaissance ??
+      patient?.naissance ??
+      null;
+
+    if (!rawDate) {
+      return undefined;
+    }
+
+    const naissance = new Date(rawDate);
+    if (Number.isNaN(naissance.getTime())) {
+      return undefined;
+    }
+
+    const aujourdHui = new Date();
+    let age = aujourdHui.getFullYear() - naissance.getFullYear();
+    const moisDiff = aujourdHui.getMonth() - naissance.getMonth();
+
+    if (moisDiff < 0 || (moisDiff === 0 && aujourdHui.getDate() < naissance.getDate())) {
+      age--;
+    }
+
+    return age >= 0 ? age : undefined;
+  }
 
 
 

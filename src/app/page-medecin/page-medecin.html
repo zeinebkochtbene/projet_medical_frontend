@@ -919,9 +919,7 @@
             <button
               type="button"
               class="btn btn-primary btn-full"
-              (click)="
-                ouvrirFichePatient($any(prochainCreneau))
-              "
+              (click)="ouvrirResume($any(prochainCreneau))"
             >
               Ouvrir la fiche patient
             </button>
@@ -1247,14 +1245,6 @@
               </p>
 
             </div>
-
-            <button
-              type="button"
-              class="btn btn-outline patient-edit"
-              (click)="modifierPatient()"
-            >
-              Modifier la fiche
-            </button>
 
           </header>
 
