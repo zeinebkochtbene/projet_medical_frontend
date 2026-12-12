@@ -125,11 +125,6 @@ export class RendezVousService {
   }
 
 
-  /**
-   * Annule ou refuse un rendez-vous.
-   *
-   * PATCH /api/rendez-vous/{id}/annuler
-   */
   annuler(id: number): Observable<string> {
     return this.http.patch(
       `http://localhost:8081/api/patient/${id}/annuler`,
