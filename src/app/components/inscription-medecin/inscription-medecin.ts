@@ -22,11 +22,14 @@ export class InscriptionMedecin implements OnInit {
   prenom = '';
   sexe = '';
   dateNaissance = '';
+  minDate = '';
+  maxDate = '';
   email = '';
   motDePasse = '';
   confirmMotDePasse = '';
   specialiteId: number | null = null;
   numeroOrdre = '';
+  adresse = '';
   errorMessage = '';
 
   constructor(
@@ -35,6 +38,8 @@ export class InscriptionMedecin implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.initDateBounds();
+
     this.specialiteService.getAll().subscribe({
       next: (data) => {
         this.specialites = data;
@@ -44,6 +49,31 @@ export class InscriptionMedecin implements OnInit {
         this.errorMessage = 'Impossible de charger les spécialités.';
       }
     });
+  }
+
+  private initDateBounds(): void {
+  const today = new Date();
+  const maxAllowed = new Date(today.getFullYear() - 24, today.getMonth() + 1, 0);
+  const minAllowed = new Date(today.getFullYear() - 70, today.getMonth(), 1);
+
+  this.maxDate = this.formatDateInput(maxAllowed);
+  this.minDate = this.formatDateInput(minAllowed);
+}
+
+  private formatDateInput(d: Date): string {
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  private calculerAge(dateNaissance: Date, referenceDate: Date): number {
+    let age = referenceDate.getFullYear() - dateNaissance.getFullYear();
+    const monthDiff = referenceDate.getMonth() - dateNaissance.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && referenceDate.getDate() < dateNaissance.getDate())) {
+      age--;
+    }
+    return age;
   }
 
   onSignup(): void {
@@ -58,7 +88,8 @@ export class InscriptionMedecin implements OnInit {
       !this.motDePasse ||
       !this.confirmMotDePasse ||
       this.specialiteId == null ||
-      !this.numeroOrdre.trim()
+      !this.numeroOrdre.trim() ||
+      !this.adresse.trim()
     ) {
       this.errorMessage = 'Veuillez remplir tous les champs obligatoires.';
       return;
@@ -70,12 +101,18 @@ export class InscriptionMedecin implements OnInit {
       return;
     }
 
-    // Vérification de la date de naissance
+    // Vérification de la date de naissance et de l'âge (24 à 70 ans)
     const date = new Date(this.dateNaissance);
     const aujourdHui = new Date();
 
     if (isNaN(date.getTime()) || date > aujourdHui) {
       this.errorMessage = 'Veuillez saisir une date de naissance valide.';
+      return;
+    }
+
+    const age = this.calculerAge(date, aujourdHui);
+    if (age < 24 || age > 70) {
+      this.errorMessage = "L'âge du médecin doit être compris entre 24 et 70 ans.";
       return;
     }
 
@@ -111,6 +148,7 @@ export class InscriptionMedecin implements OnInit {
         nom: selectedSpecialite.nom
       },
       numeroOrdre: this.numeroOrdre,
+      adresse: this.adresse.trim(),
       role: 'MEDECIN',
       approved: false
     };

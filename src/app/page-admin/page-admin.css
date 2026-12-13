@@ -6,12 +6,22 @@
     --radius-sm: 10px;
     --radius-md: 14px;
     --ease: cubic-bezier(0.4, 0, 0.2, 1);
-    --tint: color-mix(in srgb, var(--color-accent) 7%, transparent);
-    --hairline: rgb(0 0 0 / 6%);
+
+    /* Palette du drawer (dérivée de votre couleur principale) */
+    --drawer-top: color-mix(in srgb, var(--color-primary) 55%, #021a16);
+    --drawer-bottom: color-mix(in srgb, var(--color-primary) 30%, #021410);
+    --drawer-text: rgb(255 255 255 / 78%);
+    --drawer-hover: rgb(255 255 255 / 9%);
+    --drawer-active: rgb(255 255 255 / 15%);
+    --drawer-line: rgb(255 255 255 / 10%);
+    --mint: #7ef0cf;
 
     display: flex;
     min-height: 100vh;
-    background: var(--color-bg);
+    background:
+        radial-gradient(900px 400px at 85% -10%,
+            color-mix(in srgb, var(--color-primary) 10%, transparent), transparent),
+        var(--color-bg);
 }
 
 .main {
@@ -25,16 +35,16 @@
     flex: 1;
     padding: 32px 40px;
     overflow: auto;
-    animation: fade-up 0.35s var(--ease) both;
+    animation: fade-up 0.4s var(--ease) both;
 }
 
 @keyframes fade-up {
-    from { opacity: 0; transform: translateY(8px); }
+    from { opacity: 0; transform: translateY(10px); }
     to   { opacity: 1; transform: none; }
 }
 
 /* ======================
-   Sidebar
+   Drawer (sidebar verte)
    ====================== */
 
 .sidebar {
@@ -43,14 +53,13 @@
     flex: 0 0 var(--sidebar-width);
     height: 100vh;
     overflow-y: auto;
-    background: linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--color-primary) 10%, var(--color-surface)),
-        color-mix(in srgb, var(--color-primary) 4%, var(--color-surface))
-    );
-    border-right: 1px solid color-mix(in srgb, var(--color-primary) 14%, transparent);
-    box-shadow: 6px 0 30px color-mix(in srgb, var(--color-primary) 8%, transparent);
+    color: var(--drawer-text);
+    background:
+        radial-gradient(220px 220px at 0% 0%, rgb(126 240 207 / 14%), transparent),
+        linear-gradient(180deg, var(--drawer-top), var(--drawer-bottom));
+    box-shadow: 8px 0 32px rgb(2 26 22 / 28%);
     scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 20%) transparent;
 }
 
 .brand,
@@ -62,10 +71,10 @@
 
 .brand {
     gap: 12px;
-    padding: 28px 24px 24px;
-    margin-bottom: 8px;
-    color: inherit;
-    border-bottom: 1px solid var(--hairline);
+    padding: 28px 22px 24px;
+    margin-bottom: 12px;
+    color: #fff;
+    border-bottom: 1px solid var(--drawer-line);
 }
 
 .brand__logo {
@@ -75,16 +84,13 @@
     height: 40px;
     padding: 0 10px;
     border-radius: var(--radius-sm);
-    background: linear-gradient(
-        135deg,
-        var(--color-primary),
-        color-mix(in srgb, var(--color-primary) 70%, #000)
-    );
-    color: var(--color-on-dark);
+    background: linear-gradient(135deg, #fff, #d6fff2);
+    color: var(--drawer-bottom);
     font-size: 15px;
     font-weight: 800;
     letter-spacing: 0.04em;
-    box-shadow: 0 6px 14px color-mix(in srgb, var(--color-primary) 35%, transparent);
+    box-shadow: 0 8px 18px rgb(0 0 0 / 28%),
+                inset 0 -2px 0 rgb(0 0 0 / 8%);
 }
 
 .brand__name {
@@ -97,7 +103,7 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 16px;
+    padding: 12px 16px;
 }
 
 .menu__item {
@@ -106,36 +112,58 @@
     height: 48px;
     padding: 0 16px;
     border-radius: var(--radius-md);
-    color: var(--color-accent);
+    color: var(--drawer-text);
     font-weight: 500;
     cursor: pointer;
     transition: background-color 0.25s var(--ease),
                 color 0.25s var(--ease),
+                transform 0.25s var(--ease),
                 box-shadow 0.25s var(--ease);
 }
 
 .menu__item:hover {
-    background-color: var(--tint);
+    background-color: var(--drawer-hover);
+    color: #fff;
+    transform: translateX(3px);
 }
 
+/* Les icônes (noires ou blanches) deviennent toutes blanches sur fond vert */
 .menu__item .custom-icon {
-    transition: transform 0.25s var(--ease);
+    filter: brightness(0) invert(1);
+    opacity: 0.85;
+    transition: transform 0.25s var(--ease), opacity 0.25s var(--ease);
 }
 
 .menu__item:hover .custom-icon {
+    opacity: 1;
     transform: scale(1.12) rotate(-4deg);
 }
 
 .menu__item--active,
 .menu__item--active:hover {
-    background: linear-gradient(
-        135deg,
-        var(--color-accent),
-        color-mix(in srgb, var(--color-accent) 80%, #fff)
-    );
-    color: var(--color-surface);
+    background: var(--drawer-active);
+    color: #fff;
     font-weight: 600;
-    box-shadow: 0 8px 20px color-mix(in srgb, var(--color-accent) 32%, transparent);
+    transform: none;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%),
+                0 8px 20px rgb(0 0 0 / 22%);
+}
+
+.menu__item--active .custom-icon {
+    opacity: 1;
+}
+
+/* Barre lumineuse à gauche de l'élément actif */
+.menu__item--active::before {
+    content: "";
+    position: absolute;
+    left: -16px;
+    top: 11px;
+    bottom: 11px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--mint);
+    box-shadow: 0 0 12px var(--mint);
 }
 
 /* ======================
@@ -146,16 +174,17 @@
     position: sticky;
     top: 0;
     z-index: 10;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: 24px;
-    height: var(--topbar-height);
+    height: 64px;
     padding: 0 32px;
-    background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface) 94%);
-    backdrop-filter: blur(12px) saturate(1.2);
-    border-bottom: 2px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
-    box-shadow: 0 6px 24px color-mix(in srgb, var(--color-primary) 8%, transparent);
+    background: rgb(255 255 255 / 78%);
+    backdrop-filter: blur(14px) saturate(1.4);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-primary) 18%, transparent);
+    box-shadow: 0 8px 28px color-mix(in srgb, var(--color-primary) 7%, transparent);
 }
 
 .user {
@@ -163,7 +192,7 @@
     align-items: center;
     gap: 12px;
     padding-right: 24px;
-    border-right: 1px solid var(--hairline);
+    border-right: 1px solid rgb(0 0 0 / 8%);
 }
 
 .user__avatar {
@@ -171,8 +200,8 @@
     height: 40px;
     border-radius: 50%;
     object-fit: cover;
-    box-shadow: 0 0 0 2px var(--color-surface),
-                0 0 0 4px color-mix(in srgb, var(--color-primary) 35%, transparent);
+    box-shadow: 0 0 0 2px #fff,
+                0 0 0 4px color-mix(in srgb, var(--color-primary) 45%, transparent);
 }
 
 .user__name {
@@ -191,29 +220,32 @@
     justify-content: center;
     gap: 10px;
     min-height: 42px;
+    margin: 0;
     padding: 0 22px;
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: 999px;
     background: linear-gradient(
         135deg,
         var(--color-primary),
-        color-mix(in srgb, var(--color-primary) 80%, #000)
+        color-mix(in srgb, var(--color-primary) 72%, #000)
     );
     color: var(--color-on-dark);
     font-size: 15px;
     font-weight: 600;
     letter-spacing: 0.01em;
     cursor: pointer;
-    box-shadow: 0 6px 16px color-mix(in srgb, var(--color-primary) 30%, transparent);
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--color-primary) 32%, transparent),
+                inset 0 1px 0 rgb(255 255 255 / 18%);
     transition: transform 0.25s var(--ease),
                 box-shadow 0.25s var(--ease),
                 filter 0.25s var(--ease);
 }
 
 .btn:hover {
-    filter: brightness(1.08);
+    filter: brightness(1.1);
     transform: translateY(-2px);
-    box-shadow: 0 10px 22px color-mix(in srgb, var(--color-primary) 38%, transparent);
+    box-shadow: 0 12px 24px color-mix(in srgb, var(--color-primary) 40%, transparent),
+                inset 0 1px 0 rgb(255 255 255 / 22%);
 }
 
 .btn:active {
@@ -283,7 +315,7 @@
    ====================== */
 
 :is(.btn, .icon-btn, .menu__item):focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--mint);
     outline-offset: 3px;
 }
 
@@ -322,6 +354,10 @@
     .menu__item {
         justify-content: center;
         padding: 0;
+    }
+
+    .menu__item--active::before {
+        left: -12px;
     }
 
     .topbar {

@@ -16,7 +16,6 @@
     <ol>
       <li>Envoyez votre demande</li>
       <li>L'administrateur la vérifie</li>
-      <li>Vous recevez vos accès par e-mail</li>
     </ol>
   </section>
 
@@ -67,7 +66,7 @@
             Date de naissance <span class="required">*</span>
           </label>
           <input id="dateNaissance" name="dateNaissance" type="date"
-                 [(ngModel)]="dateNaissance" required>
+                 [(ngModel)]="dateNaissance" [min]="minDate" [max]="maxDate" required>
         </div>
       </div>
 
@@ -95,6 +94,20 @@
           <option [ngValue]="specialite.id">{{ specialite.nom }}</option>
         }
       </select>
+
+      <div class="form-field">
+        <label for="adresse">
+          Adresse du cabinet *
+        </label>
+
+        <input
+          id="adresse"
+          name="adresse"
+          type="text"
+          [(ngModel)]="adresse"
+          required
+        />
+      </div>
 
       <!-- Numéro d'ordre -->
       <label for="numeroOrdre">
